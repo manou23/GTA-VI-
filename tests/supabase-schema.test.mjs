@@ -56,7 +56,9 @@ test("client grants protect system columns and moderation fields", () => {
 });
 
 test("comment edits remain attached to published discoveries", () => {
-  const policy = sql.match(/create policy comments_update_self[\\s\\S]*?;\\n/);
-  assert.ok(policy);
-  assert.ok(policy[0].includes("d.status = 'published'"));
+  const start = sql.indexOf("create policy comments_update_self");
+  const end = sql.indexOf(";", start);
+  assert.ok(start >= 0 && end > start);
+  const policy = sql.slice(start, end);
+  assert.ok(policy.includes("d.status = 'published'"));
 });
