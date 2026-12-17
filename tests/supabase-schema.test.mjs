@@ -9,30 +9,34 @@ test("every player-facing table has row level security enabled", () => {
     "profiles", "player_progress", "achievement_catalog", "player_achievements",
     "discoveries", "comments", "likes", "reports"
   ]) {
-    assert.match(sql, new RegExp("alter table public\\." + table + " enable row level security", "i"), table);
+    assert.ok(sql.includes("alter table public." + table + " enable row level security"), table);
   }
 });
 
-test("progress writes are revision checked and not directly granted to clients", () => {
-  assert.match(sql, /save_player_progress[\\s\\S]*p_expected_revision/);
-  assert.match(sql, /where current_progress\\.revision = p_expected_revision/);
-  assert.match(sql, /revoke insert, update, delete on public\\.player_progress from anon, authenticated/i);
+test("progress writes use revision checks and are not directly granted to clients", () => {
+  assert.ok(sql.includes("save_player_progress"));
+  assert.ok(sql.includes("p_expected_revision"));
+  assert.ok(sql.includes("where current_progress.revision = p_expected_revision"));
+  assert.ok(sql.includes("revoke insert, update, delete on public.player_progress from anon, authenticated"));
 });
 
 test("admin membership cannot be edited by ordinary client roles", () => {
-  assert.match(sql, /revoke all on private\\.admin_users from anon, authenticated/i);
-  assert.match(sql, /grant all on private\\.admin_users to service_role/i);
-  assert.match(sql, /create or replace function private\\.is_admin\\(\\)/i);
+  assert.ok(sql.includes("revoke all on private.admin_users from anon, authenticated"));
+  assert.ok(sql.includes("grant all on private.admin_users to service_role"));
+  assert.ok(sql.includes("create or replace function private.is_admin()"));
+  assert.ok(sql.includes("create policy discoveries_admin_manage"));
+  assert.ok(sql.includes("create policy comments_admin_manage"));
+  assert.ok(sql.includes("create policy reports_admin_update"));
 });
 
-test("uploads are restricted by bucket size and MIME type", () => {
-  assert.match(sql, /'discovery-media', 'discovery-media', true, 8388608/);
-  assert.match(sql, /image\\/jpeg.*image\\/png.*image\\/webp/);
-  assert.match(sql, /storage\\.foldername\\(name\\)/);
+test("uploads are restricted by bucket size, MIME type, and owner folder", () => {
+  assert.ok(sql.includes("'discovery-media', 'discovery-media', true, 8388608"));
+  assert.ok(sql.includes("'image/jpeg'") && sql.includes("'image/png'") && sql.includes("'image/webp'"));
+  assert.ok(sql.includes("storage.foldername(name)"));
 });
 
 test("server-side daily limits exist for posts, reports, and comments", () => {
   for (const trigger of ["discoveries_daily_limit", "reports_daily_limit", "comments_daily_limit"]) {
-    assert.match(sql, new RegExp("create trigger " + trigger, "i"), trigger);
+    assert.ok(sql.includes("create trigger " + trigger), trigger);
   }
 });
