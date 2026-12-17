@@ -410,7 +410,14 @@ drop policy if exists comments_update_self on public.comments;
 create policy comments_update_self on public.comments
 for update to authenticated
 using (user_id = (select auth.uid()) and status = 'visible')
-with check (user_id = (select auth.uid()) and status = 'visible');
+with check (
+  user_id = (select auth.uid())
+  and status = 'visible'
+  and exists (
+    select 1 from public.discoveries d
+    where d.id = comments.discovery_id and d.status = 'published'
+  )
+);
 drop policy if exists comments_delete_self_or_admin on public.comments;
 create policy comments_delete_self_or_admin on public.comments
 for delete to authenticated
@@ -468,19 +475,29 @@ create policy reports_admin_delete on public.reports
 for delete to authenticated
 using ((select private.is_admin()));
 
--- Explicit grants: RLS remains the row-level authority.
+-- Explicit least-privilege grants: clients cannot rewrite IDs, owners, moderation
+-- state, timestamps, or revision metadata even when an RLS policy matches.
+revoke all on public.profiles, public.player_progress, public.achievement_catalog,
+  public.player_achievements, public.discoveries, public.comments, public.likes,
+  public.reports from anon, authenticated;
 grant select on public.profiles to anon, authenticated;
 grant update (username, display_name, bio, avatar_path, platform, is_public) on public.profiles to authenticated;
 grant select on public.player_progress to authenticated;
-revoke insert, update, delete on public.player_progress from anon, authenticated;
 grant select on public.achievement_catalog to anon, authenticated;
 grant select on public.player_achievements to authenticated;
-grant select, insert, update, delete on public.discoveries to authenticated;
-grant select on public.discoveries to anon;
-grant select, insert, update, delete on public.comments to authenticated;
-grant select on public.comments to anon;
-grant select, insert, delete on public.likes to authenticated;
-grant select on public.likes to anon;
+grant select on public.discoveries to anon, authenticated;
+grant insert (user_id, title, body, image_path, region, location_label, latitude, longitude, status)
+  on public.discoveries to authenticated;
+grant update (title, body, image_path, region, location_label, latitude, longitude)
+  on public.discoveries to authenticated;
+grant delete on public.discoveries to authenticated;
+grant select on public.comments to anon, authenticated;
+grant insert (discovery_id, user_id, body, status) on public.comments to authenticated;
+grant update (body) on public.comments to authenticated;
+grant delete on public.comments to authenticated;
+grant select on public.likes to anon, authenticated;
+grant insert (user_id, discovery_id) on public.likes to authenticated;
+grant delete on public.likes to authenticated;
 grant select, insert on public.reports to authenticated;
 grant update (status, reviewed_at, reviewed_by) on public.reports to authenticated;
 grant delete on public.reports to authenticated;
