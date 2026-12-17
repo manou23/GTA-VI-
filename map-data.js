@@ -55,32 +55,56 @@ const count=document.getElementById('place-count');
 const total=document.getElementById('place-total');
 const found=document.getElementById('place-found');
 const empty=document.getElementById('place-empty');
-const key='leonida-saved-places-v1';
-let saved=[];
-try{const value=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(value))saved=value.filter(x=>typeof x==='string')}catch(e){}
-total.textContent=String(places.length);
+const journal=document.getElementById('field-journal');
+const kindFilter=document.getElementById('kind-filter');
+const statusFilter=document.getElementById('status-filter');
+const key='leonida-field-journal-v2';
+let journalData={};
+try{const value=JSON.parse(localStorage.getItem(key)||'{}');if(value&&typeof value==='object'&&!Array.isArray(value))journalData=value}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const entry=name=>journalData[name]||{status:'',note:''};
+function save(){try{localStorage.setItem(key,JSON.stringify(journalData))}catch(e){}}
+total.textContent=String(places.length);
+kindFilter.innerHTML='<option value="">كل الأنواع</option>'+[...new Set(places.map(p=>p.kind))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
 function render(){
  const q=(search.value||'').normalize('NFKD').replace(/[\u064B-\u065F\u0670]/g,'').toLocaleLowerCase('ar').trim();
- const r=region.value;
- const list=places.filter(p=>(!r||p.region===r)&&(!q||[p.name,p.region,p.kind,p.detail].join(' ').toLocaleLowerCase('ar').includes(q)));
+ const r=region.value,k=kindFilter.value,s=statusFilter.value;
+ const list=places.filter(p=>{
+  const e=entry(p.name);
+  return (!r||p.region===r)&&(!k||p.kind===k)&&(!s||e.status===s)&&(!q||[p.name,p.region,p.kind,p.detail,p.basis,e.note].join(' ').toLocaleLowerCase('ar').includes(q));
+ });
  grid.innerHTML=list.map(p=>{
- const checked=saved.includes(p.name);
- return '<article class="panel place-card" data-place="'+esc(p.name)+'"><span class="num">'+esc(p.region.toUpperCase())+'</span><h3>'+esc(p.name)+'</h3><p>'+esc(p.detail)+'</p><small>'+esc(p.kind)+' · '+esc(p.basis)+'</small><button class="action-btn save-place" type="button" aria-pressed="'+checked+'">'+(checked?'✓ محفوظ في قائمتك':'＋ أضف إلى قائمة الزيارة')+'</button></article>';
+  const e=entry(p.name),status=e.status||'unmarked';
+  const statusLabel=status==='visited'?'تمت الزيارة':status==='planned'?'ضمن خطتي':'غير محدد';
+  return '<article class="panel place-card field-place" data-place="'+esc(p.name)+'"><div class="place-topline"><span class="num">'+esc(p.region.toUpperCase())+'</span><span class="place-status '+status+'">'+statusLabel+'</span></div><h3>'+esc(p.name)+'</h3><p>'+esc(p.detail)+'</p><small>'+esc(p.kind)+' · '+esc(p.basis)+'</small><div class="place-actions"><button class="action-btn set-status" data-status="planned" type="button" aria-pressed="'+(status==='planned')+'">＋ أخطط لزيارتها</button><button class="action-btn set-status" data-status="visited" type="button" aria-pressed="'+(status==='visited')+'">✓ زرتها</button></div><label class="field-note-label">ملاحظتي الميدانية<textarea class="field-note" rows="2" maxlength="240" placeholder="معلومة أو تلميح تريد تذكره...">'+esc(e.note||'')+'</textarea></label></article>';
  }).join('');
- count.textContent=list.length+' / '+places.length+' مكان';
- found.textContent=String(saved.length);
+ count.textContent=list.length+' / '+places.length+' سجل';
+ const planned=Object.values(journalData).filter(x=>x.status==='planned').length;
+ const visited=Object.values(journalData).filter(x=>x.status==='visited').length;
+ found.textContent=String(planned+visited);
+ document.getElementById('journal-planned').textContent=String(planned);
+ document.getElementById('journal-visited').textContent=String(visited);
+ document.getElementById('journal-total').textContent=String(planned+visited);
  empty.hidden=list.length!==0;
 }
 grid.addEventListener('click',event=>{
- const button=event.target.closest('.save-place');
- if(!button)return;
+ const button=event.target.closest('.set-status');if(!button)return;
  const name=button.closest('[data-place]').dataset.place;
- saved=saved.includes(name)?saved.filter(x=>x!==name):[...saved,name];
- try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}
- render();
+ const next=entry(name);next.status=button.dataset.status;journalData[name]=next;save();render();
+});
+grid.addEventListener('change',event=>{
+ if(!event.target.matches('.field-note'))return;
+ const name=event.target.closest('[data-place]').dataset.place;
+ const next=entry(name);next.note=event.target.value.trim();journalData[name]=next;save();render();
 });
 search.addEventListener('input',render);
 region.addEventListener('change',render);
+kindFilter.addEventListener('change',render);
+statusFilter.addEventListener('change',render);
+document.getElementById('journal-export')?.addEventListener('click',()=>{
+ const rows=places.filter(p=>entry(p.name).status||entry(p.name).note).map(p=>({place:p.name,region:p.region,type:p.kind,status:entry(p.name).status||'unmarked',note:entry(p.name).note||''}));
+ const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='leonida-field-journal.json';a.click();URL.revokeObjectURL(url);
+});
 render();
 })();
