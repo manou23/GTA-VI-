@@ -51,7 +51,7 @@ async function loadFeed(){
   if(!d.posts.length){host.append(el('div','community-panel','لا توجد مشاركات في هذا القسم بعد. كن أول من يشارك.'));return}
   for(const post of d.posts){
    const card=el('article','feed-post');const meta=el('div','feed-meta');
-   meta.append(el('span','',post.display_name+' · @'+post.username+(post.platform?' · '+post.platform:'')),el('time','',new Date(post.created_at).toLocaleString('ar')));
+   const author=el('a','',post.display_name+' · @'+post.username+(post.platform?' · '+post.platform:''));author.href='player.html?u='+encodeURIComponent(post.username);author.style.color='var(--cyan)';meta.append(author,el('time','',new Date(post.created_at).toLocaleString('ar')));
    card.append(meta,el('div','kicker',post.kind==='outfit'?'OUTFIT / CUSTOMIZATION':post.kind==='discovery'?'DISCOVERY / SECRET':'EXPLORATION / LOCATION'),el('h3','',post.title),el('p','',post.body));
    if(post.image_url){const img=el('img');img.src=post.image_url;img.alt='صورة مشاركة '+post.title;img.loading='lazy';img.referrerPolicy='no-referrer';card.append(img)}
    const actions=el('div','feed-actions');
@@ -69,7 +69,7 @@ async function toggleComments(card,id){
   const d=await api('/api/posts/'+id+'/comments');area.replaceChildren();
   (d.comments||[]).forEach(c=>{const row=el('div','feed-comment');row.append(el('small','',c.display_name+' · @'+c.username),document.createTextNode(c.body));area.append(row)});
   const form=el('form','community-form');const label=el('label','','أضف تعليقاً');const input=el('textarea');input.name='body';input.maxLength=500;input.required=true;input.rows=2;label.append(input);const submit=el('button','action-btn','إرسال التعليق');submit.type='submit';form.append(label,submit);
-  form.addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/posts/'+id+'/comments',{method:'POST',body:JSON.stringify({body:input.value})});toggleComments(card,id)}catch(err){alert(err.message)}});area.append(form);
+  form.addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/posts/'+id+'/comments',{method:'POST',body:JSON.stringify({body:input.value})});area.remove();toggleComments(card,id)}catch(err){alert(err.message)}});area.append(form);
  }catch(err){area.textContent=err.message}
 }
 loadMe();loadFeed();
