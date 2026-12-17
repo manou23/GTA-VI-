@@ -15,10 +15,41 @@ export function validOrigin(request) {
 }
 export async function bodyJson(request, max = 12000) {
   if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) throw new Error("نوع الطلب غير مدعوم.");
-  const declaredLength = Number(request.headers.get("content-length") || 0);
-  if (Number.isFinite(declaredLength) && declaredLength > max) throw new Error("حجم الطلب أكبر من المسموح.");
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > max) throw new Error("حجم الطلب أكبر من المسموح.");
+  const lengthHeader = request.headers.get("content-length");
+  if (lengthHeader !== null) {
+    const declaredLength = Number(lengthHeader);
+    if (Number.isFinite(declaredLength) && declaredLength >= 0 && declaredLength > max) {
+      throw new Error("حجم الطلب أكبر من المسموح.");
+    }
+  }
+  const reader = request.body?.getReader();
+  const chunks = [];
+  let total = 0;
+  if (reader) {
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > max) {
+          await reader.cancel("Request body limit exceeded.");
+          throw new Error("حجم الطلب أكبر من المسموح.");
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let raw;
+  try { raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { throw new Error("ترميز الطلب غير صالح."); }
   let value;
   try { value = JSON.parse(raw); } catch { throw new Error("صيغة JSON غير صحيحة."); }
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("صيغة البيانات غير صحيحة.");
@@ -60,10 +91,12 @@ export async function requireUser(context) {
   return user || null;
 }
 export async function createSession(db, userId) {
+  const now = new Date().toISOString();
+  await db.prepare("DELETE FROM sessions WHERE user_id=? AND expires_at<=?").bind(userId, now).run();
   const token = randomToken();
   const expires = new Date(Date.now() + SESSION_SECONDS * 1000).toISOString();
   await db.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)")
-    .bind(crypto.randomUUID(), userId, await sha256(token), expires, new Date().toISOString()).run();
+    .bind(crypto.randomUUID(), userId, await sha256(token), expires, now).run();
   return token;
 }
 export function safeUser(user) {
@@ -72,6 +105,7 @@ export function safeUser(user) {
 export async function authRateLimit(db, scope, key, max, windowMinutes) {
   const keyHash = await sha256(key);
   const since = new Date(Date.now() - windowMinutes * 60000).toISOString();
+  await db.prepare("DELETE FROM auth_events WHERE scope=? AND key_hash=? AND created_at<=?").bind(scope,keyHash,since).run();
   const row = await db.prepare("SELECT COUNT(*) AS n FROM auth_events WHERE scope=? AND key_hash=? AND created_at>?").bind(scope,keyHash,since).first();
   if ((row?.n || 0) >= max) return false;
   await db.prepare("INSERT INTO auth_events(id,scope,key_hash,created_at) VALUES(?,?,?,?)")
