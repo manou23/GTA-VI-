@@ -74,7 +74,7 @@
   renderProgress(checks.filter(item=>item.checked).length);
   const reset=document.querySelector('[data-progress-reset]');
   reset?.addEventListener('click',()=>{
-    checks.forEach(item=>{item.checked=false;});
+    checks.forEach(item=>{item.checked=false;item.dispatchEvent(new Event('change',{bubbles:true}));});
     try{localStorage.removeItem(storageKey);}catch(error){}
     renderProgress(0);
     reset.textContent='أُعيد ضبط التقدم';
