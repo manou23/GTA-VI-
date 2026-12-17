@@ -42,3 +42,10 @@ When a claim is found to be wrong, remove or correct it visibly. Do not preserve
 
 ## Current coverage
 The site currently has dedicated hubs for the map, missions, weapons, vehicles, money, style, activities, characters, completion, and trophies. A hub is not considered a complete guide until its entries include the required fields above.
+
+## Media and creator-content policy
+- Prefer Rockstar's official GTA VI Media Library for screenshots, trailers, artwork, the Leonida map, and named visual references.
+- Rockstar media remains the property of Rockstar Games. Link to the official source; do not imply ownership or permission to redistribute assets.
+- TikTok, YouTube, community maps, and creator walkthroughs are discovery leads. Record the creator and source URL, then independently verify the gameplay claim before presenting it as fact.
+- Do not download, mirror, crop out watermarks, or republish a creator's footage or screenshots without permission or a license that allows the intended use. A link and a short factual reference are preferred.
+- A screenshot can establish only what is visibly shown. It does not by itself prove a store's exact map coordinates, price, unlock condition, item count, or gameplay function.
