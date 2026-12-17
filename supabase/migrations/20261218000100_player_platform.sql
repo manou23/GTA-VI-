@@ -194,7 +194,13 @@ create table if not exists public.discoveries (
   updated_at timestamptz not null default now(),
   constraint discoveries_latitude_range check (latitude is null or latitude between -90 and 90),
   constraint discoveries_longitude_range check (longitude is null or longitude between -180 and 180),
-  constraint discoveries_coordinates_pair check ((latitude is null) = (longitude is null))
+  constraint discoveries_coordinates_pair check ((latitude is null) = (longitude is null)),
+  constraint discoveries_image_owner_path check (
+    image_path is null or (
+      split_part(image_path, '/', 1) = user_id::text
+      and image_path !~ '(^/|\\.\\.|[?#])'
+    )
+  )
 );
 create index if not exists discoveries_public_feed_idx
   on public.discoveries(created_at desc) where status = 'published';
@@ -464,6 +470,10 @@ with check (
   and status = 'open'
   and reviewed_at is null
   and reviewed_by is null
+  and exists (
+    select 1 from public.discoveries d
+    where d.id = reports.discovery_id and d.status = 'published'
+  )
 );
 drop policy if exists reports_admin_update on public.reports;
 create policy reports_admin_update on public.reports
