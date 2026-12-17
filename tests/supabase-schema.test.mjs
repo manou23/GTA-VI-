@@ -62,3 +62,17 @@ test("comment edits remain attached to published discoveries", () => {
   const policy = sql.slice(start, end);
   assert.ok(policy.includes("d.status = 'published'"));
 });
+
+
+test("discovery media paths are bound to the author and reject traversal", () => {
+  assert.ok(sql.includes("constraint discoveries_image_owner_path"));
+  assert.ok(sql.includes("split_part(image_path, '/', 1) = user_id::text"));
+  assert.ok(sql.includes("image_path !~ '(^/|\\\\.\\\\.|[?#])'"));
+});
+
+test("reports can only target published discoveries", () => {
+  const start = sql.indexOf("create policy reports_insert_self");
+  const end = sql.indexOf(";", start);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(sql.slice(start, end).includes("d.status = 'published'"));
+});
