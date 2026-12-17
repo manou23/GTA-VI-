@@ -11,7 +11,7 @@ const evidence={
  'ACTIVITIES':{level:'ACTIVITY HUB / SPOT DATA PENDING',label:'أنواع أنشطة لا تعني اكتمال مواقعها',text:'يجب توثيق كل نشاط بموقعه ومتطلباته وطريقة احتسابه في التقدم قبل تقديمه كدليل مكتمل.',links:[['The VI Field Guide','https://vifieldguide.com/']]},
  'COMPLETION':{level:'100% REQUIREMENTS / CROSS-CHECK',label:'قائمة إكمال تحتاج مطابقة',text:'نفرق بين نسبة إكمال اللعبة والتروفيات. لا نثبت متطلبات أو أعداداً نهائية إلا عند تطابق مصادر موثوقة.',links:[['The VI Field Guide','https://vifieldguide.com/'],['PowerPyx','https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/']]},
  'CHARACTERS':{level:'CHARACTER DIRECTORY / SOURCE ATTRIBUTION',label:'ملف الشخصيات',text:'نميز بين الشخصيات التي قدمتها Rockstar رسمياً وبين الأسماء والتفاصيل التي تظهر في أدلة المجتمع أو أحداث القصة.',links:[['Rockstar GTA VI','https://www.rockstargames.com/VI']]},
- 'TROPHIES':{level:'GUIDE CROSS-CHECKED',label:'قائمة تروفيات من أدلة مستقلة',text:'الأسماء والدرجات وشروط الفتح من أدلة تروفيات مستقلة. قد تتغير التفاصيل مع تحديثات اللعبة؛ راجع المصدر عند التخطيط لتروفي قابل للفوات.',links:[['PowerPyx','https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/'],['GTA Mapped','https://gtamapped.com/trophies']]}
+ 'TROPHY ROOM':{level:'GUIDE CROSS-CHECKED',label:'قائمة تروفيات من أدلة مستقلة',text:'الأسماء والدرجات وشروط الفتح من أدلة تروفيات مستقلة. قد تتغير التفاصيل مع تحديثات اللعبة؛ راجع المصدر عند التخطيط لتروفي قابل للفوات.',links:[['PowerPyx','https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/'],['GTA Mapped','https://gtamapped.com/trophies']]}
 };
 const page=document.body.dataset.page;
 const item=evidence[page];
