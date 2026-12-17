@@ -11,7 +11,7 @@ const esc=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.classNam
   const info=esc('div');info.append(esc('h2','',d.user.displayName),esc('small','', '@'+d.user.username+(d.user.platform?' · '+d.user.platform:'')));card.append(info);
   host.replaceChildren(card,esc('p','',d.user.bio||'لم يضف اللاعب نبذة بعد.'));
   const stats=esc('div','stat-row');
-  if(d.progress.public){stats.append(esc('div','stat',undefined));stats.lastChild.append(esc('b','',String(d.progress.trophies)),esc('span','','تروفي مكتمل'),esc('b','',d.progress.chapters+'/5'),esc('span','','فصول القصة'),esc('b','',String(d.progress.total)),esc('span','','سجلات تقدم'))}
+  if(d.progress.public){for(const [value,label] of [[String(d.progress.trophies),'تروفي مكتمل'],[d.progress.chapters+'/5','فصول القصة'],[String(d.progress.total),'سجلات تقدم']]){const item=esc('div','stat');item.append(esc('b','',value),esc('span','',label));stats.append(item)}}
   else stats.append(esc('p','','اختار اللاعب إبقاء تقدمه خاصاً.'));
   host.append(stats);
   posts.replaceChildren();
