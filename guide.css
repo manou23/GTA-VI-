@@ -5,3 +5,7 @@
 .action-btn:focus-visible,.menu-btn:focus-visible,.main-nav a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .action-btn:disabled{opacity:.65;cursor:default}
 [hidden]{display:none!important}
+
+.source-note{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-right:3px solid var(--cyan);background:#ffffff05;color:var(--muted);font-size:12px;line-height:1.9}
+.source-note a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+.source-note a:hover{color:var(--gold)}
