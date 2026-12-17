@@ -72,5 +72,26 @@ async function toggleComments(card,id){
   form.addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/posts/'+id+'/comments',{method:'POST',body:JSON.stringify({body:input.value})});area.remove();toggleComments(card,id)}catch(err){alert(err.message)}});area.append(form);
  }catch(err){area.textContent=err.message}
 }
-loadMe();loadFeed();
+async function communityBackendReady(){
+ try{
+  const response=await fetch('/api/health',{cache:'no-store'});
+  const data=await response.json().catch(()=>({}));
+  return response.ok&&data.ok===true;
+ }catch{return false}
+}
+function showCommunityUnavailable(){
+ const notice='خدمات المجتمع السحابية غير مفعّلة في نسخة الإنتاج حالياً. نُبقي الحسابات والمنشورات متوقفة إلى أن تُجهّز قاعدة بيانات إنتاج مستقلة؛ يمكنك متابعة تقدمك محلياً من صفحات الدليل.';
+ authPanel.querySelectorAll('form,.community-tabs').forEach(node=>node.hidden=true);
+ const guidance=authPanel.querySelector('.community-guidelines');
+ if(guidance)guidance.textContent=notice;
+ const compose=$('#compose-panel');
+ if(compose)compose.hidden=true;
+ const feed=$('#feed');
+ if(feed)feed.replaceChildren(el('div','community-panel',notice));
+ document.querySelectorAll('[data-kind]').forEach(button=>button.disabled=true);
+}
+communityBackendReady().then(ready=>{
+ if(ready){loadMe();loadFeed();}
+ else showCommunityUnavailable();
+});
 })();
