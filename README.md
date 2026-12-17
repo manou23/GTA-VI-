@@ -9,6 +9,7 @@ A multi-page, Arabic-first (RTL), responsive community guide for Grand Theft Aut
 - `garage.html` — vehicle categories and garage reference
 - `weapons.html` — weapon categories and combat reference
 - `money.html` — money, banking, robberies and property reference
+- `collectibles.html` — collectibles, hidden items and secrets index
 - `completion.html` — 100% completion hub and local checklist
 - `style.html` — clothing, footwear, hair, tattoos and accessories
 - `trophies.html` — local completion tracker
