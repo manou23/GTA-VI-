@@ -34,14 +34,14 @@ await walk(root);
 for (const file of htmlFiles) {
   const source = await readFile(file, "utf8");
   const label = file.slice(root.length + 1);
-  if (!/<html\\b[^>]*\\blang=["']ar["']/i.test(source)) errors.push(`${label}: missing Arabic lang metadata`);
-  if (!/<html\\b[^>]*\\bdir=["']rtl["']/i.test(source)) errors.push(`${label}: missing RTL direction`);
+  if (!/<html\b[^>]*\blang=["']ar["']/i.test(source)) errors.push(`${label}: missing Arabic lang metadata`);
+  if (!/<html\b[^>]*\bdir=["']rtl["']/i.test(source)) errors.push(`${label}: missing RTL direction`);
   const ids = new Set();
-  for (const match of source.matchAll(/\\bid=["']([^"']+)["']/g)) {
+  for (const match of source.matchAll(/\bid=["']([^"']+)["']/g)) {
     if (ids.has(match[1])) errors.push(`${label}: duplicate id "${match[1]}"`);
     ids.add(match[1]);
   }
-  for (const match of source.matchAll(/\\b(?:href|src)=["']([^"']+)["']/gi)) {
+  for (const match of source.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)) {
     const raw = match[1];
     const target = localTarget(raw, file);
     if (!target) continue;
