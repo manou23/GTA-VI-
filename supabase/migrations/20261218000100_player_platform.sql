@@ -242,6 +242,19 @@ create table if not exists public.reports (
 );
 create index if not exists reports_queue_idx on public.reports(status, created_at desc);
 
+-- Immutable rate-limit ledger: deleting a post/comment cannot reset a player's quota.
+create table if not exists private.player_write_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  event_type text not null check (event_type in ('discoveries', 'reports', 'comments')),
+  created_at timestamptz not null default now()
+);
+create index if not exists player_write_events_lookup_idx
+  on private.player_write_events(user_id, event_type, created_at desc);
+alter table private.player_write_events enable row level security;
+revoke all on private.player_write_events from public, anon, authenticated;
+grant all on private.player_write_events to service_role;
+
 -- Database-side daily limits; advisory locks prevent concurrent requests bypassing the count.
 create or replace function private.enforce_player_write_limits()
 returns trigger
@@ -258,26 +271,34 @@ begin
     v_uid := new.user_id;
     v_limit := 5;
     perform pg_advisory_xact_lock(hashtextextended(v_uid::text || ':discoveries', 0));
-    select count(*) into v_count from public.discoveries
-      where user_id = v_uid and created_at > now() - interval '24 hours';
+    delete from private.player_write_events
+      where user_id = v_uid and created_at <= now() - interval '30 days';
+    select count(*) into v_count from private.player_write_events
+      where user_id = v_uid and event_type = 'discoveries' and created_at > now() - interval '24 hours';
   elsif tg_table_name = 'reports' then
     v_uid := new.reporter_id;
     v_limit := 10;
     perform pg_advisory_xact_lock(hashtextextended(v_uid::text || ':reports', 0));
-    select count(*) into v_count from public.reports
-      where reporter_id = v_uid and created_at > now() - interval '24 hours';
+    delete from private.player_write_events
+      where user_id = v_uid and created_at <= now() - interval '30 days';
+    select count(*) into v_count from private.player_write_events
+      where user_id = v_uid and event_type = 'reports' and created_at > now() - interval '24 hours';
   elsif tg_table_name = 'comments' then
     v_uid := new.user_id;
     v_limit := 30;
     perform pg_advisory_xact_lock(hashtextextended(v_uid::text || ':comments', 0));
-    select count(*) into v_count from public.comments
-      where user_id = v_uid and created_at > now() - interval '24 hours';
+    delete from private.player_write_events
+      where user_id = v_uid and created_at <= now() - interval '30 days';
+    select count(*) into v_count from private.player_write_events
+      where user_id = v_uid and event_type = 'comments' and created_at > now() - interval '24 hours';
   else
     return new;
   end if;
   if v_count >= v_limit then
     raise exception 'daily_write_limit_reached' using errcode = 'P0001';
   end if;
+  insert into private.player_write_events (user_id, event_type)
+  values (v_uid, tg_table_name);
   return new;
 end;
 $$;
@@ -431,7 +452,12 @@ using (reporter_id = (select auth.uid()) or (select private.is_admin()));
 drop policy if exists reports_insert_self on public.reports;
 create policy reports_insert_self on public.reports
 for insert to authenticated
-with check (reporter_id = (select auth.uid()));
+with check (
+  reporter_id = (select auth.uid())
+  and status = 'open'
+  and reviewed_at is null
+  and reviewed_by is null
+);
 drop policy if exists reports_admin_update on public.reports;
 create policy reports_admin_update on public.reports
 for update to authenticated
