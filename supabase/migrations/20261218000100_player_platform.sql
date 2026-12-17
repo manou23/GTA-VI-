@@ -55,6 +55,7 @@ create table if not exists public.profiles (
   constraint profiles_username_format check (username ~ '^[A-Za-z0-9_]{3,20}$'),
   constraint profiles_display_name_length check (char_length(display_name) between 1 and 40)
 );
+create unique index if not exists profiles_username_lower_uidx on public.profiles (lower(username));
 create index if not exists profiles_public_username_idx on public.profiles (lower(username)) where is_public;
 
 create or replace function public.handle_new_auth_user()
@@ -121,14 +122,14 @@ begin
     raise exception 'invalid_progress_payload' using errcode = '22023';
   end if;
 
-  insert into public.player_progress (user_id, state, revision, updated_at)
+  insert into public.player_progress as current_progress (user_id, state, revision, updated_at)
   select v_uid, p_state, 1, now()
   where p_expected_revision = 0
   on conflict (user_id) do update
     set state = excluded.state,
-        revision = public.player_progress.revision + 1,
+        revision = current_progress.revision + 1,
         updated_at = now()
-    where public.player_progress.revision = p_expected_revision
+    where current_progress.revision = p_expected_revision
   returning * into v_row;
 
   if found then
@@ -355,6 +356,11 @@ drop policy if exists discoveries_delete_self_or_admin on public.discoveries;
 create policy discoveries_delete_self_or_admin on public.discoveries
 for delete to authenticated
 using (user_id = (select auth.uid()) or (select private.is_admin()));
+drop policy if exists discoveries_admin_manage on public.discoveries;
+create policy discoveries_admin_manage on public.discoveries
+for all to authenticated
+using ((select private.is_admin()))
+with check ((select private.is_admin()));
 
 -- Comments: public comments only under published discoveries; owners may edit their visible comments.
 drop policy if exists comments_read_visible on public.comments;
@@ -388,6 +394,11 @@ drop policy if exists comments_delete_self_or_admin on public.comments;
 create policy comments_delete_self_or_admin on public.comments
 for delete to authenticated
 using (user_id = (select auth.uid()) or (select private.is_admin()));
+drop policy if exists comments_admin_manage on public.comments;
+create policy comments_admin_manage on public.comments
+for all to authenticated
+using ((select private.is_admin()))
+with check ((select private.is_admin()));
 
 -- Likes: only authenticated users can like a published discovery, and only remove their own like.
 drop policy if exists likes_read_public on public.likes;
@@ -421,6 +432,15 @@ drop policy if exists reports_insert_self on public.reports;
 create policy reports_insert_self on public.reports
 for insert to authenticated
 with check (reporter_id = (select auth.uid()));
+drop policy if exists reports_admin_update on public.reports;
+create policy reports_admin_update on public.reports
+for update to authenticated
+using ((select private.is_admin()))
+with check ((select private.is_admin()));
+drop policy if exists reports_admin_delete on public.reports;
+create policy reports_admin_delete on public.reports
+for delete to authenticated
+using ((select private.is_admin()));
 
 -- Explicit grants: RLS remains the row-level authority.
 grant select on public.profiles to anon, authenticated;
@@ -436,6 +456,9 @@ grant select on public.comments to anon;
 grant select, insert, delete on public.likes to authenticated;
 grant select on public.likes to anon;
 grant select, insert on public.reports to authenticated;
+grant update (status, reviewed_at, reviewed_by) on public.reports to authenticated;
+grant delete on public.reports to authenticated;
+grant all on public.achievement_catalog, public.player_achievements to service_role;
 
 -- Public read, authenticated owner-folder upload; bucket enforces file size and MIME type.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
