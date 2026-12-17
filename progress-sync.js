@@ -24,6 +24,7 @@ async function sync(){
    }
   }
   saveLocal();
+  const done=boxes.filter(x=>x.checked).length;const count=document.querySelector('[data-count]');const bar=document.querySelector('[data-bar]');if(count)count.textContent=done+' / '+boxes.length;if(bar)bar.style.width=(boxes.length?done/boxes.length*100:0)+'%';
   document.dispatchEvent(new CustomEvent('leonida:progress-synced'));
  }catch(error){/* local-only mode remains available */}
 }
