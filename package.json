@@ -1,0 +1,8 @@
+{
+  "name": "leonida-gta-vi-guide",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs"
+  }
+}
