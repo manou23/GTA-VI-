@@ -6,3 +6,60 @@
 .community-feature{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 30px;margin:20px auto 50px;border:1px solid #76e4d42b;background:linear-gradient(110deg,#111820,#241522);position:relative;overflow:hidden}
 .community-feature h2{font-size:clamp(22px,3vw,32px);margin:4px 0 8px}.community-feature h2 em{font-style:normal;color:var(--pink,#ff4f91)}.community-feature p:not(.section-tag){color:var(--muted,#aeb5bd);font-size:13px;margin:0}.community-feature .text-link{color:var(--cyan,#76e4d4);white-space:nowrap;font-size:13px}
 @media(max-width:800px){.community-feature{align-items:flex-start;flex-direction:column;padding:22px}.community-feature .text-link{white-space:normal}}
+
+/* LEONIDA in-game inspired interface layer */
+:root{--ui-gold:#d7bd7a;--ui-line:rgba(224,211,174,.2)}
+html{scrollbar-color:#8c7950 #090d0c}
+body{background-color:#090d0c}
+.grain{opacity:.035}
+.topbar,.site-head{background:rgba(8,12,11,.94);border-bottom:1px solid var(--ui-line);backdrop-filter:blur(10px)}
+.topbar .main-nav,.site-head .main-nav{gap:clamp(8px,1.25vw,20px);align-items:center;white-space:nowrap}
+.topbar .main-nav a,.site-head .main-nav a{position:relative;padding:9px 2px;color:#c6c8bd;font-size:12px;transition:color .18s ease}
+.topbar .main-nav a:hover,.site-head .main-nav a:hover,.topbar .main-nav a[aria-current=page],.site-head .main-nav a[aria-current=page]{color:var(--ui-gold)}
+.topbar .main-nav a[aria-current=page]:after,.site-head .main-nav a[aria-current=page]:after{content:"";position:absolute;inset:auto 0 -8px;height:2px;background:var(--ui-gold);box-shadow:0 0 12px #d7bd7a66}
+.nav-cta{border-color:var(--ui-line);color:var(--ui-gold)}
+.site-head .head-inner{gap:16px}
+.site-head .main-nav{flex:1;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.site-head .main-nav::-webkit-scrollbar,.topbar .main-nav::-webkit-scrollbar{display:none}
+.leonida-menu-trigger{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 14px;border:1px solid var(--ui-line);background:#151b17;color:var(--ui-gold);font:600 11px var(--display,sans-serif);letter-spacing:1px;cursor:pointer}
+.leonida-menu-trigger:before{content:"";width:7px;height:7px;background:var(--ui-gold);box-shadow:0 0 10px #d7bd7a88;transform:rotate(45deg)}
+.leonida-menu{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(2,5,4,.82);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.leonida-menu.is-open{opacity:1;visibility:visible}
+.leonida-menu__window{width:min(980px,100%);max-height:min(760px,calc(100dvh - 36px));display:grid;grid-template-columns:230px minmax(0,1fr);background:#0c110f;border:1px solid #cdb77a66;box-shadow:0 24px 90px #000b;overflow:hidden;transform:translateY(10px);transition:transform .2s ease}
+.leonida-menu.is-open .leonida-menu__window{transform:translateY(0)}
+.leonida-menu__rail{padding:25px 18px;background:linear-gradient(160deg,#1b2119,#101512 70%);border-left:1px solid var(--ui-line);display:flex;flex-direction:column;gap:8px}
+.leonida-menu__brand{font:700 23px var(--display,sans-serif);letter-spacing:2px;color:#eee9d9;direction:ltr;text-align:right}
+.leonida-menu__eyebrow{font:10px var(--display,sans-serif);letter-spacing:2px;color:var(--ui-gold);margin:0 0 12px}
+.leonida-menu__rail button{min-height:44px;text-align:right;padding:10px 12px;border:1px solid transparent;background:transparent;color:#b9beb5;cursor:pointer;font:500 13px var(--font,sans-serif)}
+.leonida-menu__rail button[aria-selected=true],.leonida-menu__rail button:hover{border-color:var(--ui-line);background:#d7bd7a12;color:var(--ui-gold)}
+.leonida-menu__main{padding:26px;min-width:0;overflow:auto}
+.leonida-menu__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.leonida-menu__top h2{margin:0;color:#f1eee4;font-size:clamp(24px,4vw,38px);line-height:1.2}
+.leonida-menu__close{width:42px;height:42px;border:1px solid var(--ui-line);background:#151b17;color:#eee9d9;font-size:22px;cursor:pointer}
+.leonida-menu__search{width:100%;min-height:48px;padding:10px 14px;background:#151b18;border:1px solid var(--ui-line);color:#f2efe4;outline:none}
+.leonida-menu__search:focus{border-color:var(--ui-gold);box-shadow:0 0 0 3px #d7bd7a18}
+.leonida-menu__links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.leonida-menu__link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:12px 14px;border:1px solid #ffffff16;background:linear-gradient(110deg,#151c18,#101512);color:#e4e5dc;transition:border-color .18s,background .18s}
+.leonida-menu__link:hover,.leonida-menu__link[aria-current=page]{border-color:#d7bd7a88;background:#d7bd7a12;color:var(--ui-gold)}
+.leonida-menu__link small{display:block;color:#89938a;font:10px var(--display,sans-serif);letter-spacing:1px}
+.leonida-menu__link b{font-size:13px;font-weight:600}
+.leonida-menu__footer{display:flex;justify-content:space-between;gap:12px;margin-top:22px;padding-top:14px;border-top:1px solid var(--ui-line);color:#8f998e;font:10px var(--display,sans-serif);letter-spacing:1px}
+.leonida-menu__empty{grid-column:1/-1;padding:22px;color:#9ca59a;border:1px dashed var(--ui-line);text-align:center}
+@media(max-width:1100px){.topbar .main-nav{gap:10px}.topbar .main-nav a{font-size:11px}}
+@media(max-width:800px){
+ .topbar{gap:10px}.topbar .main-nav{display:none}
+ .site-head .head-inner{flex-wrap:wrap}
+ .site-head .main-nav{display:none;position:absolute;top:100%;right:0;left:0;max-height:65dvh;overflow:auto;padding:12px 18px;background:#0b100e;border-bottom:1px solid var(--ui-line);grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .site-head .main-nav.open{display:grid}
+ .site-head .main-nav a{padding:12px;border:1px solid #ffffff12}
+ .site-head .main-nav a[aria-current=page]:after{display:none}
+ .leonida-menu-trigger{margin-inline-start:auto;min-height:38px;padding:0 10px}
+ .leonida-menu__window{grid-template-columns:1fr;max-height:calc(100dvh - 20px);overflow:auto}
+ .leonida-menu__rail{padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-left:0;border-bottom:1px solid var(--ui-line)}
+ .leonida-menu__brand,.leonida-menu__eyebrow{grid-column:1/-1}
+ .leonida-menu__rail button{text-align:center;font-size:11px;padding:8px 4px}
+ .leonida-menu__main{padding:16px}
+ .leonida-menu__links{grid-template-columns:1fr}
+ .leonida-menu__footer{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.leonida-menu,.leonida-menu__window,.leonida-menu__link,.topbar .main-nav a,.site-head .main-nav a{transition:none!important}}
