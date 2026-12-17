@@ -1,22 +1,49 @@
+(()=>{
+"use strict";
 const regions=[
-{id:"vice",name:"Vice City",en:"VICE CITY",code:"VC",tag:"مدينة النيون",desc:"المدينة الكبرى المستوحاة من ميامي؛ شوارع مزدحمة وشواطئ وأحياء حضرية ومشهد ليلي نابض.",highlights:["Ocean Beach","Vice Beach","Little Cuba","Downtown","المطار الدولي"],note:"المركز الحضري الرئيسي في جنوب شرق Leonida."},
-{id:"keys",name:"Leonida Keys",en:"LEONIDA KEYS",code:"LK",tag:"سلسلة الجزر",desc:"جزر ممتدة جنوباً، طرق ساحلية ومرافئ ومياه مفتوحة وأجواء فلوريدا كيز.",highlights:["Key Lento","Maroon Key","Abismo Key","المرافئ","الجسور الساحلية"],note:"منطقة مرتبطة ببدايات رحلة Jason."},
-{id:"grass",name:"Grassrivers",en:"GRASSRIVERS",code:"GR",tag:"الأراضي الرطبة",desc:"مستنقعات وممرات مائية وطبيعة برية في قلب جنوب Leonida.",highlights:["Watson Bay","Pelican Valley","قنوات مائية","الحياة البرية"],note:"استكشفها بهدوء؛ لا تعتمد على مواقع مقتنيات غير موثقة."},
-{id:"gellhorn",name:"Port Gellhorn",en:"PORT GELLHORN",code:"PG",tag:"ميناء الساحل الغربي",desc:"مدينة ساحلية ذات طابع صناعي وموتيلات قديمة ومرافئ وطرق مفتوحة.",highlights:["Gellhorn Raceway","الميناء","الموتيلات","Kelly County"],note:"منطقة ذات طابع مختلف عن بريق Vice City."},
-{id:"ambrosia",name:"Ambrosia",en:"AMBROSIA",code:"AM",tag:"قلب صناعي",desc:"بلدة داخلية قرب Lake Leonida، ترتبط بالمشهد الصناعي والطرق والسباقات.",highlights:["Lake Leonida","Allied Sugar","Ambrosia Raceway","طرق ريفية"],note:"تجمع بين الصناعة والريف والأنشطة الخارجية."},
-{id:"kalaga",name:"Mount Kalaga",en:"MOUNT KALAGA",code:"MK",tag:"الحديقة الوطنية",desc:"منطقة شمالية جبلية وغابات وبحيرات ومسارات طبيعية.",highlights:["Mount Kalaga National Park","Lake Tallaloko","Grayson","مسارات برية"],note:"وجهة الاستكشاف والطبيعة في شمال الولاية."}
+{id:"vice",name:"Vice City",en:"VICE CITY",tag:"مدينة كبرى",desc:"المركز الحضري الأشهر في Leonida؛ شواطئ وأحياء حضرية ومشهد ليلي متنوع.",highlights:["المدينة والشواطئ","الأحياء الحضرية","المشهد الليلي"],note:"المعلومات التفصيلية عن الأحياء والمعالم تُضاف بعد مطابقتها مع خريطة Rockstar الرسمية."},
+{id:"keys",name:"Leonida Keys",en:"LEONIDA KEYS",tag:"أرخبيل ساحلي",desc:"سلسلة جزر استوائية وممرات ساحلية ومرافئ ومياه مفتوحة.",highlights:["الجزر والسواحل","المرافئ","الطرق الساحلية"],note:"نضيف المواقع الدقيقة بعد التحقق من الخريطة الرسمية أو اللعب."},
+{id:"grass",name:"Grassrivers",en:"GRASSRIVERS",tag:"أراضٍ رطبة",desc:"بيئة طبيعية رطبة وممرات مائية ونباتات وحياة برية.",highlights:["الأراضي الرطبة","الممرات المائية","الحياة البرية"],note:"لا نضع نقاط جمع أو إحداثيات قبل توثيقها."},
+{id:"gellhorn",name:"Port Gellhorn",en:"PORT GELLHORN",tag:"مدينة ساحلية",desc:"وجهة ساحلية بطابع صناعي وسياحي قديم ومرافق ومناطق مفتوحة.",highlights:["الساحل","المرافق الصناعية","المناطق المفتوحة"],note:"المعالم الفرعية تحتاج إلى مطابقة موقعية."},
+{id:"ambrosia",name:"Ambrosia",en:"AMBROSIA",tag:"منطقة داخلية",desc:"منطقة داخلية ذات طابع صناعي وريفـي حول محيط Lake Leonida.",highlights:["الطابع الصناعي","الريف","محيط البحيرة"],note:"نميز بين اسم المنطقة وأسماء المواقع الفرعية داخلها."},
+{id:"kalaga",name:"Mount Kalaga",en:"MOUNT KALAGA",tag:"حديقة وطنية",desc:"منطقة شمالية طبيعية تضم تضاريس جبلية وغابات وبحيرات.",highlights:["الجبال والغابات","البحيرات","المسارات الطبيعية"],note:"لا تُضاف مسارات أو مواقع صيد أو مقتنيات إلا بدليل."}
 ];
-const regionCards=document.getElementById("regionCards"),info=document.getElementById("regionInfo");
-function selectRegion(id){const r=regions.find(x=>x.id===id);if(!r)return;info.innerHTML='<div class="info-number">'+r.en+' / LEONIDA</div><p class="section-tag">'+r.tag+'</p><h3>'+r.name+'</h3><p>'+r.desc+'</p><div class="info-divider"></div><b class="highlights-title">أماكن ومعالم بارزة</b><div class="highlight-tags">'+r.highlights.map(x=>'<span>'+x+'</span>').join("")+'</div><p class="region-note">'+r.note+'</p>';document.querySelectorAll(".map-pin").forEach(b=>b.classList.toggle("active",b.dataset.region===id));}
-regionCards.innerHTML=regions.map((r,i)=>'<button class="region-card" data-code="'+r.code+'" data-region-card="'+r.id+'"><span class="region-num">0'+(i+1)+' / '+r.en+'</span><h3>'+r.name+'</h3><p>'+r.desc+'</p><small>عرض تفاصيل المنطقة ←</small></button>').join("");
-document.querySelectorAll(".map-pin").forEach(b=>b.addEventListener("click",()=>selectRegion(b.dataset.region)));
-document.querySelectorAll("[data-region-card]").forEach(b=>b.addEventListener("click",()=>{selectRegion(b.dataset.regionCard);document.getElementById("map").scrollIntoView({behavior:"smooth"});}));
+const regionCards=document.getElementById("regionCards");
+const info=document.getElementById("regionInfo");
+function selectRegion(id){
+ const region=regions.find(item=>item.id===id);
+ if(!region||!info)return;
+ info.innerHTML='<div class="info-number">'+region.en+' / LEONIDA</div><p class="section-tag">'+region.tag+'</p><h3>'+region.name+'</h3><p>'+region.desc+'</p><div class="info-divider"></div><b class="highlights-title">محاور الاستكشاف</b><div class="highlight-tags">'+region.highlights.map(item=>'<span>'+item+'</span>').join("")+'</div><p class="region-note">'+region.note+'</p>';
+ document.querySelectorAll(".map-pin").forEach(button=>button.classList.toggle("active",button.dataset.region===id));
+}
+if(regionCards){
+ regionCards.innerHTML=regions.map((region,index)=>'<button class="region-card" data-code="'+region.id.toUpperCase()+'" data-region-card="'+region.id+'"><span class="region-num">0'+(index+1)+' / '+region.en+'</span><h3>'+region.name+'</h3><p>'+region.desc+'</p><small>عرض تفاصيل المنطقة ←</small></button>').join("");
+ regionCards.querySelectorAll("[data-region-card]").forEach(button=>button.addEventListener("click",()=>{selectRegion(button.dataset.regionCard);document.getElementById("map")?.scrollIntoView({behavior:"smooth"});}));
+}
+document.querySelectorAll(".map-pin").forEach(button=>button.addEventListener("click",()=>selectRegion(button.dataset.region)));
 selectRegion("vice");
-}));}
-trophySearch.addEventListener("input",renderTrophies);showSpoilers.addEventListener("change",renderTrophies);renderTrophies();
-const tasks=["زيارة المناطق الست","إكمال فصول القصة","استكشاف الأنشطة الجانبية","تجربة ورش تعديل المركبات","تجربة تنسيقات الملابس","جمع المقتنيات المؤكدة","مراجعة التروفيات المخفية","الوصول إلى إكمال 100%"],tracker=document.getElementById("exploreTracker");
-function renderTasks(){const saved=JSON.parse(localStorage.getItem("leonida-tasks")||"[]");tracker.innerHTML=tasks.map((t,i)=>'<label><input type="checkbox" data-task="'+i+'" '+(saved.includes(i)?"checked":"")+'> '+t+'</label>').join("");tracker.querySelectorAll("[data-task]").forEach(el=>el.addEventListener("change",()=>{const s=new Set(JSON.parse(localStorage.getItem("leonida-tasks")||"[]"));el.checked?s.add(Number(el.dataset.task)):s.delete(Number(el.dataset.task));localStorage.setItem("leonida-tasks",JSON.stringify([...s]));}));}
-renderTasks();
-const menuToggle=document.getElementById("menuToggle"),mainNav=document.getElementById("mainNav");
-menuToggle.addEventListener("click",()=>{const open=mainNav.classList.toggle("open");menuToggle.setAttribute("aria-expanded",String(open));});
-mainNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mainNav.classList.remove("open");menuToggle.setAttribute("aria-expanded","false");}));
+const taskList=["زيارة المناطق الست","إكمال فصول القصة","استكشاف الأنشطة الجانبية","تجربة ورش تعديل المركبات","تجربة تنسيقات الملابس","جمع المقتنيات التي تم التحقق منها","مراجعة التروفيات","مراجعة متطلبات إكمال 100%"];
+const tracker=document.getElementById("exploreTracker");
+function readTasks(){try{const value=JSON.parse(localStorage.getItem("leonida-tasks")||"[]");return Array.isArray(value)?value.filter(Number.isInteger):[];}catch{return [];}}
+if(tracker){
+ const saved=readTasks();
+ tracker.innerHTML=taskList.map((task,index)=>'<label><input type="checkbox" data-task="'+index+'" '+(saved.includes(index)?"checked":"")+'> '+task+'</label>').join("");
+ tracker.querySelectorAll("[data-task]").forEach(input=>input.addEventListener("change",()=>{
+  const next=new Set(readTasks());
+  input.checked?next.add(Number(input.dataset.task)):next.delete(Number(input.dataset.task));
+  try{localStorage.setItem("leonida-tasks",JSON.stringify([...next]));}catch{}
+ }));
+}
+const menuToggle=document.getElementById("menuToggle");
+const mainNav=document.getElementById("mainNav");
+if(menuToggle&&mainNav){
+ menuToggle.addEventListener("click",()=>{
+  const open=mainNav.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded",String(open));
+ });
+ mainNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
+  mainNav.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded","false");
+ }));
+}
+})();
