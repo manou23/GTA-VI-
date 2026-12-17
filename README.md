@@ -34,3 +34,11 @@ The trophy checklist stores progress in the visitor's browser using localStorage
 
 ## Media
 Decorative images currently used on the homepage may be temporary remote imagery. Replace them only with appropriately licensed assets or media whose usage terms permit the intended use.
+
+## Source and verification standard
+- Official baseline: [Rockstar Games — Grand Theft Auto VI](https://www.rockstargames.com/VI).
+- Character biographies and Leonida setting descriptions are attributed to Rockstar's published materials.
+- Vehicle examples currently shown are limited to named models/features documented by [PlayStation's GTA VI page](https://www.playstation.com/en-us/games/grand-theft-auto-vi/) and the [Rockstar Store](https://store.rockstargames.com/game/buy-gta-vi).
+- Mission walkthroughs are secondary editorial sources, not Rockstar-authored lists. Mission totals vary by counting method; do not label a community count as official.
+- Before adding a collectible, unlock condition, trophy requirement, exact location, price, or performance statistic, cross-check it against at least two reliable sources or direct in-game evidence. Record the source and last-checked date.
+- Separate confirmed facts, multi-source community reports, and unverified claims. Add spoiler warnings before story details.
