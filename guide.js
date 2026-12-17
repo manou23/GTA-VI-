@@ -74,11 +74,27 @@
   renderProgress(checks.filter(item=>item.checked).length);
   const reset=document.querySelector('[data-progress-reset]');
   reset?.addEventListener('click',()=>{
-    checks.forEach(item=>{item.checked=false;});
+    checks.forEach(item=>{item.checked=false;item.dispatchEvent(new Event('change',{bubbles:true}));});
     try{localStorage.removeItem(storageKey);}catch(error){}
     renderProgress(0);
     reset.textContent='أُعيد ضبط التقدم';
     reset.disabled=true;
     window.setTimeout(()=>{reset.textContent='إعادة ضبط التقدم';reset.disabled=false;},1600);
   });
+})();
+/* LEONIDA pause-menu layer: game-inspired, lightweight and keyboard accessible. */
+(()=>{
+ 'use strict';
+ if(document.getElementById('leonida-pause'))return;
+ const links=[['الرئيسية','index.html','HOME'],['الخريطة','map.html','MAP'],['المهمات','missions.html','STORY'],['المرآب','garage.html','GARAGE'],['الأسلحة','weapons.html','ARSENAL'],['المظهر','style.html','STYLE'],['المقتنيات','collectibles.html','COLLECT'],['التروفيات','trophies.html','AWARDS'],['إكمال 100%','completion.html','CHECKLIST'],['المجتمع','community.html','SOCIAL']];
+ const current=location.pathname.split('/').pop()||'index.html';
+ const root=document.createElement('div');root.id='leonida-pause';root.className='leonida-pause';root.hidden=true;
+ root.innerHTML='<div class="pause-backdrop"></div><section class="pause-shell" role="dialog" aria-modal="true" aria-label="قائمة LEONIDA"><header class="pause-top"><span class="pause-brand">LEONIDA <i>FIELD SYSTEM</i></span><span class="pause-hint">ESC <b>إغلاق</b></span></header><div class="pause-body"><aside class="pause-rail"><span>STATE MENU</span><strong>VI</strong><small>FIELD<br>GUIDE</small></aside><nav class="pause-list" aria-label="قائمة اللعبة">'+links.map(([label,url,code])=>'<a href="'+url+'" '+(url===current?'aria-current="page"':'')+'><span>'+label+'</span><small>'+code+'</small><b>›</b></a>').join('')+'</nav><div class="pause-side"><div class="pause-overline">PLAYER SESSION</div><h2>رحلتك في<br><em>ليونيدا</em></h2><p>اجمع تقدمك، خطط لوجهتك، وسجّل اكتشافاتك في ملف واحد.</p><div class="pause-shortcuts"><a href="completion.html">متابعة التقدم <b>↗</b></a><a href="community.html">شبكة اللاعبين <b>↗</b></a><a href="map.html">فتح الأطلس <b>↗</b></a></div><div class="pause-foot">LEONIDA · 2026<br>UNOFFICIAL COMMUNITY DATABASE</div></div></div><footer class="pause-bottom"><span>تنقل باستخدام الروابط أو مفاتيح لوحة المفاتيح</span><span>LEONIDA FIELD SYSTEM <b>● ONLINE</b></span></footer></section>';
+ document.body.append(root);
+ const open=()=>{root.hidden=false;document.body.classList.add('pause-active');root.querySelector('a')?.focus();};
+ const close=()=>{root.hidden=true;document.body.classList.remove('pause-active');trigger?.focus();};
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='pause-trigger';trigger.setAttribute('aria-label','فتح قائمة النظام');trigger.innerHTML='<span>☰</span><small>MENU</small>';document.body.append(trigger);trigger.addEventListener('click',open);
+ root.querySelector('.pause-backdrop').addEventListener('click',close);
+ root.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{root.hidden=true;document.body.classList.remove('pause-active');}));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden){close();return;}if((e.key.toLowerCase()==='m'||e.key==='F10')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){e.preventDefault();root.hidden?open():close();}});
 })();

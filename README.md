@@ -47,3 +47,14 @@ The guide prioritizes Rockstar's official GTA VI Media Library for screenshots, 
 - Mission walkthroughs are secondary editorial sources, not Rockstar-authored lists. Mission totals vary by counting method; do not label a community count as official.
 - Before adding a collectible, unlock condition, trophy requirement, exact location, price, or performance statistic, cross-check it against at least two reliable sources or direct in-game evidence. Record the source and last-checked date.
 - Separate confirmed facts, multi-source community reports, and unverified claims. Add spoiler warnings before story details.
+
+
+## Community and player accounts (preview)
+- `community.html`: username/password accounts, player profile, feed for outfits/discoveries/exploration, comments, likes, and reports.
+- `missions.html` and `trophies.html`: per-item progress tracking. Signed-in progress syncs to the account; signed-out progress remains local.
+- `player.html?u=<username>`: public profile. Progress counts are private unless the player opts in.
+- Cloudflare Pages Functions live under `functions/api/`.
+- D1 schema: `migrations/0001_community.sql`.
+- Preview-only setup and current limitations: `COMMUNITY-POLICY.md`.
+
+The preview beta does not yet support email verification, password recovery, OAuth, direct image uploads, or human moderation tools. Do not treat it as production-ready until those controls are implemented.
