@@ -1,0 +1,39 @@
+(()=>{
+'use strict';
+const nav=[...document.querySelectorAll('.main-nav a')];if(!nav.length||document.querySelector('.leonida-menu'))return;
+const groups=[{label:'العالم',keys:['الرئيسية','الخريطة','الأنشطة','المقتنيات']},{label:'القصة والعتاد',keys:['المهمات','الشخصيات','الأسلحة','المركبات','الأموال','المظهر']},{label:'الإنجازات والمجتمع',keys:['إكمال 100%','التروفيات','المجتمع']}];
+const all=nav.map(a=>({label:a.textContent.trim(),href:a.getAttribute('href'),active:a.getAttribute('aria-current')==='page'}));
+const trigger=document.createElement('button');trigger.type='button';trigger.className='leonida-menu-trigger';trigger.textContent='قائمة اللعبة';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
+const host=document.querySelector('.topbar')||document.querySelector('.head-inner')||document.querySelector('.site-head');if(host)host.append(trigger);
+const overlay=document.createElement('div');overlay.className='leonida-menu';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','قائمة LEONIDA');
+const win=document.createElement('div');win.className='leonida-menu__window';const rail=document.createElement('aside');rail.className='leonida-menu__rail';
+const brand=document.createElement('div');brand.className='leonida-menu__brand';brand.textContent='LEONIDA';
+const eyebrow=document.createElement('p');eyebrow.className='leonida-menu__eyebrow';eyebrow.textContent='PAUSE MENU / FIELD GUIDE';rail.append(brand,eyebrow);
+const main=document.createElement('section');main.className='leonida-menu__main';const top=document.createElement('div');top.className='leonida-menu__top';
+const heading=document.createElement('h2');heading.textContent='اختر وجهتك';const close=document.createElement('button');close.type='button';close.className='leonida-menu__close';close.setAttribute('aria-label','إغلاق القائمة');close.textContent='×';top.append(heading,close);
+const search=document.createElement('input');search.className='leonida-menu__search';search.type='search';search.placeholder='ابحث في الدليل...';search.setAttribute('aria-label','ابحث في أقسام الدليل');
+const links=document.createElement('div');links.className='leonida-menu__links';const footer=document.createElement('div');footer.className='leonida-menu__footer';footer.innerHTML='<span>LEONIDA FIELD SYSTEM</span><span>ESC / إغلاق</span>';
+main.append(top,search,links,footer);win.append(rail,main);overlay.append(win);document.body.append(overlay);let activeGroup=groups[0].label;
+function render(){const group=groups.find(g=>g.label===activeGroup)||groups[0];const q=search.value.trim().toLocaleLowerCase('ar');const selected=all.filter(x=>group.keys.some(k=>x.label.includes(k))&&(!q||x.label.toLocaleLowerCase('ar').includes(q)));links.replaceChildren();if(!selected.length){const empty=document.createElement('div');empty.className='leonida-menu__empty';empty.textContent='لا توجد أقسام مطابقة.';links.append(empty)}selected.forEach(item=>{const a=document.createElement('a');a.className='leonida-menu__link';a.href=item.href;if(item.active)a.setAttribute('aria-current','page');const text=document.createElement('span');const b=document.createElement('b');b.textContent=item.label;const small=document.createElement('small');small.textContent='OPEN SECTION';text.append(b,small);const arrow=document.createElement('span');arrow.textContent='↗';a.append(text,arrow);links.append(a)})}
+groups.forEach((g,i)=>{const b=document.createElement('button');b.type='button';b.textContent=g.label;b.setAttribute('aria-selected',String(i===0));b.addEventListener('click',()=>{activeGroup=g.label;rail.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));render()});rail.append(b)});
+function open(){overlay.classList.add('is-open');trigger.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';search.focus()}
+function shut(){overlay.classList.remove('is-open');trigger.setAttribute('aria-expanded','false');document.body.style.overflow='';trigger.focus()}
+trigger.addEventListener('click',open);close.addEventListener('click',shut);overlay.addEventListener('click',e=>{if(e.target===overlay)shut()});search.addEventListener('input',render);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('is-open'))shut();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open()}});
+render();
+})();
+;(()=>{
+'use strict';
+const nav=[...document.querySelectorAll('.main-nav a')];
+nav.forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('leonida-last-section',a.getAttribute('href'))}catch{}}));
+const home=document.querySelector('#home');
+if(!home||document.querySelector('.session-hud'))return;
+const section=document.createElement('section');section.className='session-hud';section.setAttribute('aria-label','لوحة جلسة اللعب');
+section.innerHTML='<div class="session-hud__head"><div><div class="session-hud__status">PLAYER SESSION / LEONIDA</div><h2>مركز متابعة رحلتك</h2><p>استأنف من حيث توقفت، وتابع إنجازاتك والأماكن التي حفظتها.</p></div><div class="session-hud__status" data-session-state>LOCAL PROFILE</div></div><div class="session-hud__grid"><div class="session-hud__stat"><small>التروفيات المكتملة</small><b data-session-trophies>0 / 55</b></div><div class="session-hud__stat"><small>فصول القصة</small><b data-session-story>0 / 5</b></div><div class="session-hud__stat"><small>أماكن محفوظة</small><b data-session-places>0</b></div><div class="session-hud__stat"><small>نسبة التروفيات</small><b data-session-rate>0%</b></div></div><div class="session-hud__actions"><a href="trophies.html">استكمل التروفيات ↗</a><a href="missions.html">تابع القصة</a><a href="map.html">أماكني المحفوظة</a><a href="community.html">مجتمع اللاعبين</a></div>';
+const ticker=document.querySelector('.ticker');if(ticker) ticker.insertAdjacentElement('afterend',section);else home.prepend(section);
+function localItems(){const all=[];try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||!key.startsWith('leonida-progress-'))continue;const val=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(val))all.push(...val)}}catch{}return [...new Set(all)]}
+function render(trophies,story,places,cloud){section.querySelector('[data-session-trophies]').textContent=trophies+' / 55';section.querySelector('[data-session-story]').textContent=story+' / 5';section.querySelector('[data-session-places]').textContent=String(places);section.querySelector('[data-session-rate]').textContent=Math.round(trophies/55*100)+'%';section.querySelector('[data-session-state]').textContent=cloud?'CLOUD SYNC':'LOCAL PROFILE'}
+const local=localItems();const savedTrophies=local.filter(x=>x.startsWith('trophy-')).length;const savedStory=local.filter(x=>x.startsWith('story-')).length;let places=0;try{const v=JSON.parse(localStorage.getItem('leonida-saved-places-v1')||'[]');places=Array.isArray(v)?v.length:0}catch{}render(savedTrophies,savedStory,places,false);
+fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(me=>{if(!me?.user)return;return fetch('/api/progress',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null)}).then(data=>{if(!data?.items)return;const done=data.items.filter(x=>x.completed);render(done.filter(x=>x.category==='trophy').length,done.filter(x=>x.category==='story').length,places,true)}).catch(()=>{});
+try{const last=localStorage.getItem('leonida-last-section');if(last){const target=nav.find(a=>a.getAttribute('href')===last);if(target){const resume=document.createElement('a');resume.href=last;resume.textContent='استئناف: '+target.textContent.trim();resume.setAttribute('aria-label',resume.textContent);section.querySelector('.session-hud__actions').prepend(resume)}}}catch{}
+})();

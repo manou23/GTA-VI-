@@ -82,3 +82,4 @@
     window.setTimeout(()=>{reset.textContent='إعادة ضبط التقدم';reset.disabled=false;},1600);
   });
 })();
+;(()=>{const s=document.createElement('script');s.src='game-ui.js';s.defer=true;document.head.append(s)})();

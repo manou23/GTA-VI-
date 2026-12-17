@@ -47,3 +47,4 @@ if(menuToggle&&mainNav){
  }));
 }
 })();
+;(()=>{const s=document.createElement('script');s.src='game-ui.js';s.defer=true;document.head.append(s)})();
