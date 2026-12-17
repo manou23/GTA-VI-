@@ -27,6 +27,8 @@ test("admin membership cannot be edited by ordinary client roles", () => {
   assert.ok(sql.includes("create policy discoveries_admin_manage"));
   assert.ok(sql.includes("create policy comments_admin_manage"));
   assert.ok(sql.includes("create policy reports_admin_update"));
+  assert.ok(sql.includes("and status = 'open'"));
+  assert.ok(sql.includes("and reviewed_at is null"));
 });
 
 test("uploads are restricted by bucket size, MIME type, and owner folder", () => {
@@ -35,7 +37,10 @@ test("uploads are restricted by bucket size, MIME type, and owner folder", () =>
   assert.ok(sql.includes("storage.foldername(name)"));
 });
 
-test("server-side daily limits exist for posts, reports, and comments", () => {
+test("server-side daily limits use an immutable event ledger", () => {
+  assert.ok(sql.includes("private.player_write_events"));
+  assert.ok(sql.includes("create table if not exists private.player_write_events"));
+  assert.ok(sql.includes("revoke all on private.player_write_events from public, anon, authenticated"));
   for (const trigger of ["discoveries_daily_limit", "reports_daily_limit", "comments_daily_limit"]) {
     assert.ok(sql.includes("create trigger " + trigger), trigger);
   }
