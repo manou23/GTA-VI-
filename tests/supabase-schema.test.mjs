@@ -45,3 +45,18 @@ test("server-side daily limits use an immutable event ledger", () => {
     assert.ok(sql.includes("create trigger " + trigger), trigger);
   }
 });
+
+
+test("client grants protect system columns and moderation fields", () => {
+  assert.ok(sql.includes("revoke all on public.profiles, public.player_progress"));
+  assert.ok(sql.includes("grant update (title, body, image_path, region, location_label, latitude, longitude)"));
+  assert.ok(sql.includes("grant update (body) on public.comments to authenticated"));
+  assert.ok(sql.includes("grant insert (discovery_id, reporter_id, reason)"));
+  assert.ok(sql.includes("grant insert (user_id, discovery_id) on public.likes"));
+});
+
+test("comment edits remain attached to published discoveries", () => {
+  const policy = sql.match(/create policy comments_update_self[\\s\\S]*?;\\n/);
+  assert.ok(policy);
+  assert.ok(policy[0].includes("d.status = 'published'"));
+});
