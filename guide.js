@@ -17,7 +17,7 @@
     else link.removeAttribute('aria-current');
   });
 
-  const cards=[...document.querySelectorAll('[data-searchable]')];
+  const cards=[...document.querySelectorAll('[data-searchable], .grid > .panel, .checklist > .check-row')];
   let search=document.querySelector('[data-search]');
   const empty=document.querySelector('.empty');
   const normalize=value=>String(value||'').normalize('NFKD').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').toLocaleLowerCase('ar').trim();
