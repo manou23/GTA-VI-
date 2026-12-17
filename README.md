@@ -38,7 +38,7 @@ This is an independent fan project, not affiliated with Rockstar Games or Take-T
 The trophy checklist stores progress in the visitor's browser using localStorage. It does not sync between devices and does not require an account.
 
 ## Media
-Decorative images currently used on the homepage may be temporary remote imagery. Replace them only with appropriately licensed assets or media whose usage terms permit the intended use.
+The guide prioritizes Rockstar's official GTA VI Media Library for screenshots, trailers, artwork, and the printable Leonida map. Official assets remain the property of Rockstar Games; link to source material and verify applicable usage terms before mirroring or redistributing. Creator videos are discovery references only unless reuse permission is documented.
 
 ## Source and verification standard
 - Official baseline: [Rockstar Games — Grand Theft Auto VI](https://www.rockstargames.com/VI).
