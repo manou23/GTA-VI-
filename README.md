@@ -18,12 +18,12 @@ This is a static site and can be deployed directly to Cloudflare Pages:
 - Story overview and chapter index.
 - Vehicle customization inspiration cards.
 - Clothing, tattoo, and hairstyle inspiration sections.
-- Trophy checklist for currently cross-checked entries and local progress storage.
+- All 55 trophy names entered in the checklist; a number of individual unlock conditions and grades are explicitly marked as requiring further verification. Progress is saved locally.
 - Exploration checklist saved in browser localStorage.
 - Source links and editorial status notes.
 
 ## Editorial accuracy policy
-This is an independent fan project, not affiliated with Rockstar Games or Take-Two Interactive. Do not present speculative locations, coordinates, mission outcomes, item unlock conditions, or trophy requirements as confirmed. The atlas is schematic and not to scale. Expand trophy entries only after checking names, grades, and unlock requirements against multiple current sources or direct in-game evidence. Keep spoilers clearly labeled.
+This is an independent fan project, not affiliated with Rockstar Games or Take-Two Interactive. Do not present speculative locations, coordinates, mission outcomes, item unlock conditions, or trophy requirements as confirmed. The atlas is schematic and not to scale. The current trophy checklist contains the 55 published names; some conditions and grades remain marked for verification. Do not label those as confirmed until checked against multiple current sources or direct in-game evidence. Keep spoilers clearly labeled.
 
 ## Media
 Some decorative background photographs currently use remote Unsplash image URLs as temporary atmosphere. Replace these with properly licensed game-related assets or Rockstar-approved media where usage is permitted. Do not hotlink copyrighted screenshots without checking their usage terms.
