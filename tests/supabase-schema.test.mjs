@@ -17,7 +17,7 @@ test("progress writes use revision checks and are not directly granted to client
   assert.ok(sql.includes("save_player_progress"));
   assert.ok(sql.includes("p_expected_revision"));
   assert.ok(sql.includes("where current_progress.revision = p_expected_revision"));
-  assert.ok(sql.includes("revoke insert, update, delete on public.player_progress from anon, authenticated"));
+  assert.ok(sql.includes("revoke all on public.profiles, public.player_progress"));
 });
 
 test("admin membership cannot be edited by ordinary client roles", () => {
