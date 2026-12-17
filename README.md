@@ -7,6 +7,9 @@ A multi-page, Arabic-first (RTL), responsive community guide for Grand Theft Aut
 - `map.html` — Leonida's six-region atlas
 - `missions.html` — story, side missions, objectives and spoiler-aware mission index
 - `garage.html` — vehicle categories and garage reference
+- `weapons.html` — weapon categories and combat reference
+- `money.html` — money, banking, robberies and property reference
+- `completion.html` — 100% completion hub and local checklist
 - `style.html` — clothing, footwear, hair, tattoos and accessories
 - `trophies.html` — local completion tracker
 - `activities.html` — open-world activities, exploration, wildlife and collectibles
@@ -15,6 +18,7 @@ A multi-page, Arabic-first (RTL), responsive community guide for Grand Theft Aut
 ## Shared system
 - `guide.css` — shared visual system and responsive layout for dedicated pages
 - `guide.js` — mobile navigation, search filtering and local progress persistence
+- `EDITORIAL-STANDARD.md` — evidence labels, sourcing rules, corrections and required fields
 - `styles.css` / `app.js` — homepage visual system and interactions
 
 ## Run locally
