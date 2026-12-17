@@ -14,10 +14,13 @@ export function validOrigin(request) {
   return !origin || origin === new URL(request.url).origin;
 }
 export async function bodyJson(request, max = 12000) {
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > max) throw new Error("حجم الطلب أكبر من المسموح.");
-  if (!(request.headers.get("content-type") || "").includes("application/json")) throw new Error("نوع الطلب غير مدعوم.");
-  const value = await request.json();
+  if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) throw new Error("نوع الطلب غير مدعوم.");
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > max) throw new Error("حجم الطلب أكبر من المسموح.");
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > max) throw new Error("حجم الطلب أكبر من المسموح.");
+  let value;
+  try { value = JSON.parse(raw); } catch { throw new Error("صيغة JSON غير صحيحة."); }
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("صيغة البيانات غير صحيحة.");
   return value;
 }
