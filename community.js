@@ -91,7 +91,12 @@ function showCommunityUnavailable(){
  document.querySelectorAll('[data-kind]').forEach(button=>button.disabled=true);
 }
 communityBackendReady().then(ready=>{
- if(ready){loadMe();loadFeed();}
+ if(ready){
+  const tabs=authPanel.querySelector('.community-tabs');if(tabs)tabs.hidden=false;
+  showTab('login');
+  const compose=$('#compose-panel');if(compose)compose.hidden=false;
+  loadMe();loadFeed();
+ }
  else showCommunityUnavailable();
 });
 })();
