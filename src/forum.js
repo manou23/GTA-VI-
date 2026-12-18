@@ -129,13 +129,15 @@ async function loadCategories() {
       if (category.slug && category.name) categories[category.slug] = category.name;
     }
     const board = document.querySelector('#category-board');
-    if (board) board.innerHTML = rows.map((category) => `
+    const roots = rows.filter((category) => !category.parent_id);
+    if (board) board.innerHTML = roots.map((category) => `
       <article class="board-row">
         <div class="board-symbol">${safe((category.name || 'م').slice(0,1))}</div>
         <div class="board-name"><a href="/forum-category.html?slug=${encodeURIComponent(category.slug)}">${safe(category.name)}</a><p>${safe(category.description || '')}</p></div>
         <div class="board-count"><b>${Number(category.topic_count || 0)}</b><small>موضوع</small></div>
         <div class="board-count"><b>${Number(category.reply_count || 0)}</b><small>مشاركة</small></div>
         <div class="board-latest">${category.latest_topic_id ? `<a href="/forum-topic.html?id=${encodeURIComponent(category.latest_topic_id)}">${safe(category.latest_topic_title || 'آخر موضوع')}</a><small>${safe(category.latest_author || '')}</small>` : '<span>لا توجد مواضيع بعد</span>'}</div>
+        <div class="board-subforums">${rows.filter((child) => Number(child.parent_id) === Number(category.id)).map((child) => `<a href="/forum-category.html?slug=${encodeURIComponent(child.slug)}">${safe(child.name)}</a>`).join('')}</div>
       </article>`).join('');
     render();
   } catch {
