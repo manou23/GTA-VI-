@@ -83,7 +83,7 @@ function topicCard(topic) {
     <div class="topic-stats">
       <div><b>${Number(topic.replies || 0)}</b><small>ردود</small></div>
       <div><b>${Number(topic.views || 0).toLocaleString('en')}</b><small>مشاهدة</small></div>
-      <div class="topic-like">♡ ${Number(topic.likes || 0)}</div>
+      <button class="topic-like topic-like-button" type="button" data-like-topic="${safe(topic.id)}" aria-label="إعجاب بالموضوع">♡ <span>${Number(topic.likes || 0)}</span></button>
     </div>
   </article>`;
 }
@@ -105,6 +105,22 @@ function render() {
   }
 
   list.innerHTML = rows.map(topicCard).join('');
+  list.querySelectorAll('[data-like-topic]').forEach((button) => button.addEventListener('click', async () => {
+    if (!currentUser) await loadCurrentUser();
+    if (!currentUser) { location.href = '/account.html'; return; }
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/forum/like', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ targetType: 'topic', targetId: button.dataset.likeTopic }) });
+      const data = await response.json();
+      if (response.status === 401) { location.href = '/account.html'; return; }
+      if (!response.ok) throw new Error('تعذر تسجيل الإعجاب.');
+      const topic = publicTopics.find((item) => item.id === button.dataset.likeTopic);
+      if (topic) topic.likes = data.likes;
+      button.setAttribute('aria-pressed', String(data.liked));
+      button.querySelector('span').textContent = String(data.likes);
+    } catch { alert('تعذر تسجيل الإعجاب حالياً.'); }
+    finally { button.disabled = false; }
+  }));
   empty.hidden = rows.length > 0;
   document.querySelector('#active-filter').hidden = activeCategory === 'all';
   document.querySelector('#filter-name').textContent = categories[activeCategory] || '';
