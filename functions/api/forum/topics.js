@@ -1,3 +1,5 @@
+import { json as authJson, requireSameOrigin, currentUser, rateLimit } from '../../_lib/auth.js';
+
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=10, s-maxage=20', 'x-content-type-options': 'nosniff' }
@@ -86,7 +88,30 @@ export async function onRequestGet({ request, env }) {
   } catch { return json({ error: 'topics_unavailable' }, 503); }
 }
 
+export async function onRequestPost({ request, env }) {
+  if (!env.COMMUNITY_DB) return authJson({ error: 'service_unavailable' }, 503);
+  if (!requireSameOrigin(request)) return authJson({ error: 'origin_rejected' }, 403);
+  if (Number(request.headers.get('content-length') || 0) > 16000) return authJson({ error: 'payload_too_large' }, 413);
+  try {
+    const user = await currentUser(request, env);
+    if (!user) return authJson({ error: 'authentication_required' }, 401);
+    if (!(await rateLimit(env, request, 'topic-create', user.id, 8, 3600))) return authJson({ error: 'rate_limited' }, 429);
+    const input = await request.json();
+    const title = String(input.title || '').trim();
+    const body = String(input.body || '').trim();
+    const categorySlug = String(input.category || '').trim();
+    if (title.length < 4 || title.length > 110 || body.length < 1 || body.length > 12000) return authJson({ error: 'invalid_topic' }, 400);
+    const category = await env.COMMUNITY_DB.prepare('SELECT id FROM forum_categories WHERE slug=? AND is_active=1').bind(categorySlug).first();
+    if (!category) return authJson({ error: 'invalid_category' }, 400);
+    const id = crypto.randomUUID();
+    await env.COMMUNITY_DB.prepare("INSERT INTO forum_topics (id,user_id,category_id,title,body,status) VALUES (?,?,?, ?,?,'published')")
+      .bind(id, user.id, category.id, title, body).run();
+    return authJson({ ok: true, topic: { id, title, category: categorySlug } }, 201);
+  } catch { return authJson({ error: 'topic_create_unavailable' }, 503); }
+}
+
 export async function onRequest(context) {
-  if (context.request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
-  return onRequestGet(context);
+  if (context.request.method === 'GET') return onRequestGet(context);
+  if (context.request.method === 'POST') return onRequestPost(context);
+  return json({ error: 'method_not_allowed' }, 405);
 }
