@@ -22,4 +22,5 @@ jobs:
           test -s dist/index.html
           test -s dist/guides.html
           test -s dist/discoveries.html
+          test -s dist/garage.html
           test -s dist/assets
