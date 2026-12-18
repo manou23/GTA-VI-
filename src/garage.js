@@ -1,0 +1,19 @@
+import './styles.css';
+import './garage.css';
+const viewer=document.querySelector('#vehicle-viewer');
+const swatches=[...document.querySelectorAll('.swatch')],paintValue=document.querySelector('#paint-value'),customColor=document.querySelector('#custom-color'),metallic=document.querySelector('#metallic'),roughness=document.querySelector('#roughness'),metallicValue=document.querySelector('#metallic-value'),roughnessValue=document.querySelector('#roughness-value');
+const storageKey='leonida-garage-builds-v1',defaults={color:'#6f8b70',name:'أخضر ليونيدا',metallic:35,roughness:42};
+let current={...defaults},materialsReady=false;
+function hexRgb(hex){const n=parseInt(hex.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255,1];}
+function applyBuild(){if(!materialsReady)return;for(const material of viewer.model?.materials||[]){const pbr=material.pbrMetallicRoughness;pbr?.setBaseColorFactor(hexRgb(current.color));pbr?.setMetallicFactor(current.metallic/100);pbr?.setRoughnessFactor(current.roughness/100);}}
+function syncControls(){paintValue.textContent=current.name;customColor.value=current.color;metallic.value=current.metallic;roughness.value=current.roughness;metallicValue.textContent=current.metallic+'%';roughnessValue.textContent=current.roughness+'%';swatches.forEach(b=>b.classList.toggle('active',b.dataset.color.toLowerCase()===current.color.toLowerCase()));applyBuild();}
+viewer.addEventListener('load',()=>{materialsReady=true;applyBuild();});viewer.addEventListener('error',()=>{materialsReady=false;});
+document.querySelector('#paint-swatches').addEventListener('click',e=>{const b=e.target.closest('[data-color]');if(!b)return;current.color=b.dataset.color;current.name=b.dataset.name;syncControls();});
+customColor.addEventListener('input',()=>{current.color=customColor.value;current.name='لون مخصص';syncControls();});
+metallic.addEventListener('input',()=>{current.metallic=Number(metallic.value);syncControls();});roughness.addEventListener('input',()=>{current.roughness=Number(roughness.value);syncControls();});
+document.querySelector('#reset-camera').addEventListener('click',()=>viewer.resetTurntableRotation());document.querySelector('#reset-build').addEventListener('click',()=>{current={...defaults};syncControls();});
+function readBuilds(){try{const d=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(d)?d:[];}catch{return [];}}
+function renderBuilds(){const list=document.querySelector('#saved-build-list'),builds=readBuilds();if(!builds.length){list.innerHTML='<p class="saved-empty">لم تحفظ أي إعداد بعد.</p>';return;}list.innerHTML=builds.map((b,i)=>'<article class="saved-build"><span class="saved-swatch" style="--swatch:'+b.color+'"></span><div><b>'+String(b.name).replace(/[&<>"]/g,'')+'</b><small>معدني '+b.metallic+'% · خشونة '+b.roughness+'%</small></div><button type="button" data-load="'+i+'">تحميل</button><button type="button" data-delete="'+i+'" aria-label="حذف الإعداد">×</button></article>').join('');}
+document.querySelector('#save-build').addEventListener('click',()=>{const builds=readBuilds();builds.unshift({...current,savedAt:new Date().toISOString()});try{localStorage.setItem(storageKey,JSON.stringify(builds.slice(0,12)));renderBuilds();}catch{alert('تعذر الحفظ. مساحة التخزين المحلية غير متاحة.');}});
+document.querySelector('#saved-build-list').addEventListener('click',e=>{const load=e.target.closest('[data-load]'),remove=e.target.closest('[data-delete]'),builds=readBuilds();if(load){const b=builds[Number(load.dataset.load)];if(b){current={color:b.color,name:b.name,metallic:b.metallic,roughness:b.roughness};syncControls();}}if(remove){builds.splice(Number(remove.dataset.delete),1);localStorage.setItem(storageKey,JSON.stringify(builds));renderBuilds();}});
+syncControls();renderBuilds();
