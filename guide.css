@@ -64,3 +64,29 @@
 .field-note{display:block;width:100%;margin-top:5px;resize:vertical;min-height:58px;padding:8px 10px;border:1px solid var(--line);background:#080d13;color:var(--ink);font:12px var(--font)}
 .field-note:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
 @media(max-width:600px){.field-console{padding:14px}.field-console-stats{gap:20px}.place-actions .action-btn{flex:1}}
+ 
+/* Personal Garage and Style workbenches */
+.lab-workbench{margin:36px 0;padding:clamp(16px,3vw,28px);border:1px solid #76e4d43b;background:linear-gradient(145deg,#10191f,#17131b)}
+.lab-form{padding:18px;border:1px solid var(--line);background:#080d13}
+.lab-name-label,.lab-field{display:grid;gap:7px;color:var(--muted);font-size:12px}
+.lab-name-label{max-width:520px}
+.lab-name-label input,.lab-field input,.lab-field select,.lab-field textarea{width:100%;min-height:43px;padding:10px 12px;border:1px solid var(--line);background:#111820;color:var(--ink);font:13px var(--font);border-radius:0}
+.lab-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
+.lab-field:has(textarea){grid-column:1/-1}
+.lab-field textarea{resize:vertical}
+.lab-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.lab-feedback{min-height:20px;color:var(--cyan);font-size:12px}
+.lab-library-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}
+.lab-library-head h3{margin:0}
+.lab-count{color:var(--gold);font:18px var(--display)}
+.lab-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lab-saved-card{padding:16px;border:1px solid var(--line);background:#ffffff05;min-width:0}
+.lab-saved-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lab-saved-head h4{margin:0;color:var(--ink);font-size:15px}
+.lab-saved-head time{color:var(--muted);font-size:10px;white-space:nowrap}
+.lab-saved-details{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:14px 0;font-size:12px}
+.lab-saved-details dt{color:var(--muted)}
+.lab-saved-details dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.lab-delete{border-color:#d88b8b66;color:#e8aaaa}
+.lab-empty{padding:20px;border:1px dashed var(--line);color:var(--muted);font-size:12px}
+@media(max-width:650px){.lab-fields,.lab-library{grid-template-columns:1fr}.lab-field:has(textarea){grid-column:auto}.lab-form{padding:12px}.lab-actions .action-btn{flex:1}}
