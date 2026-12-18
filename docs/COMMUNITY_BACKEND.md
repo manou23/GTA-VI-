@@ -9,10 +9,12 @@
 - Authentication APIs: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, and `POST /api/auth/logout`.
 - New account passwords use Web Crypto PBKDF2-HMAC-SHA-256 with 600,000 iterations and a random 128-bit salt. No plaintext password is stored.
 - Sessions use 256-bit random opaque tokens. Only SHA-256 token hashes are stored in the existing `sessions` table. The browser cookie is `HttpOnly; Secure; SameSite=Lax; Path=/`.
-- Mutating authentication requests require a same-origin Origin header. Registration and login have D1-backed per-IP/username throttles.
+- Mutating authentication requests require a same-origin Origin header. Registration and login have D1-backed per-IP/username throttles. Topic/reply writes are throttled per member and client IP.
 - Demo users in `forum_demo_members` are excluded from authentication and session lookup.
 - The eight demo members and their 14 topics / 28 replies remain explicitly labelled as synthetic preview content.
-- Public topic creation, public replies, reactions, profile editing, private messages, notifications, and moderator actions are not yet enabled.
+- Authenticated members can publish public topics and replies. Replying to another member creates a notification, and the UI supports quoting existing replies.
+- Topic creation and replies are protected by same-origin checks, authenticated sessions, payload limits, prepared statements, and D1-backed per-member throttles.
+- Reactions, profile editing, private messages, notification inbox, and moderator actions are not yet exposed in the UI/API.
 
 ## Existing Preview infrastructure
 
@@ -24,7 +26,7 @@ A read-only schema inspection found no non-demo user accounts in the Preview dat
 
 - `0001_leonida_forum.sql`: forum boards, topics, replies, reactions, messaging, notification, moderation, and reputation tables. Applied to Preview on 18 December 2026.
 - `0002_preview_demo_content.sql`: synthetic demo data only; do not apply to production.
-- `0003_forum_hierarchy_and_auth_limits.sql`: adds `parent_id` for nested boards and the `forum_auth_rate_limits` table. This migration must be applied to Preview before registration/login and the nested directory can operate. It is additive and does not alter existing users or sessions.
+- `0003_forum_hierarchy_and_auth_limits.sql`: adds `parent_id` for nested boards and the `forum_auth_rate_limits` table. This migration must be applied to Preview before registration/login, topic/reply writes, and the nested directory can operate. It is additive and does not alter existing users or sessions.
 
 ## Security and launch gates
 
@@ -41,7 +43,7 @@ A read-only schema inspection found no non-demo user accounts in the Preview dat
 ## Remaining implementation sequence
 
 1. Apply migration 0003 to the Preview D1 database only, then test registration, login, session lookup, logout, and rate limits end to end.
-2. Add authenticated topic creation, replies, quoting, and reactions.
+2. Add reactions and a complete member profile page, then test topic/reply writes end to end.
 3. Add public member profiles and profile activity.
 4. Add reporting, moderator queues, admin tools, and audit history.
 5. Add notifications and private messaging with strict membership checks.
