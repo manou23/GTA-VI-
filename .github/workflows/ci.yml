@@ -14,8 +14,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm install
       - run: npm run check
       - run: npm run build
-      - name: Verify production entry
-        run: test -s dist/index.html
+      - name: Verify every production page
+        run: |
+          test -s dist/index.html
+          test -s dist/guides.html
+          test -s dist/discoveries.html
+          test -s dist/assets
