@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.js",
-    "check": "node --check src/main.js && node --check src/guides.js && node --check src/discoveries.js && node --check src/forum.js && node --check src/forum-topic.js && node --check src/forum-category.js && node --check src/account.js && node --check src/profile.js && node --check src/notifications.js && node --check functions/_lib/auth.js && node --check functions/api/auth/register.js && node --check functions/api/auth/login.js && node --check functions/api/auth/me.js && node --check functions/api/auth/logout.js && node --check functions/api/health.js && node --check functions/api/forum/categories.js && node --check functions/api/forum/topics.js && node --check functions/api/forum/replies.js && node --check functions/api/forum/topic.js"
+    "check": "node --check src/main.js && node --check src/guides.js && node --check src/discoveries.js && node --check src/forum.js && node --check src/forum-topic.js && node --check src/forum-category.js && node --check src/account.js && node --check src/profile.js && node --check src/notifications.js && node --check src/admin.js && node --check functions/_lib/auth.js && node --check functions/api/auth/register.js && node --check functions/api/auth/login.js && node --check functions/api/auth/me.js && node --check functions/api/auth/logout.js && node --check functions/api/health.js && node --check functions/api/forum/categories.js && node --check functions/api/forum/topics.js && node --check functions/api/forum/replies.js && node --check functions/api/forum/topic.js"
   },
   "devDependencies": {
     "vite": "^6.4.1"
