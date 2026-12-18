@@ -78,7 +78,7 @@ export async function onRequestGet({ request, env }) {
     return json({
       topics: rows.map((row) => ({
         id: row.id, title: row.title, body: row.body, category: row.category,
-        author: row.author_name || row.author, authorIsDemo: Boolean(row.author_is_demo),
+        author: row.author_name || row.author, authorUsername: row.author, authorIsDemo: Boolean(row.author_is_demo),
         replies: Number(row.reply_count || 0), recentReplies: replyMap.get(row.id) || [],
         views: Number(row.views || 0), likes: Number(row.like_count || 0), pinned: Boolean(row.pinned),
         created: Date.parse(row.created) || 0, time: row.created || '', lastActivity: row.last_activity || ''
