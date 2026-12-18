@@ -16,7 +16,7 @@ function renderTopic(topic) {
     <div class="topic-content"><div class="topic-meta"><span class="topic-category">${safe(categories.find((item) => item.slug === topic.category)?.name || '')}</span>${topic.pinned ? '<span class="pinned-label">موضوع مثبت</span>' : ''}</div>
     <h3><a class="topic-title-link" href="/forum-topic.html?id=${encodeURIComponent(topic.id)}">${safe(topic.title)}</a></h3>
     <p>${safe(topic.body)}</p><div class="topic-bottom"><a class="topic-author" href="/profile.html?username=${encodeURIComponent(topic.authorUsername || '')}">${safe(topic.author)}</a>${topic.authorIsDemo ? '<span class="demo-member-label">حساب تجريبي</span>' : ''}<span>·</span><span>${safe(topic.time || '')}</span></div></div>
-    <div class="topic-stats"><div><b>${topic.replies}</b><small>ردود</small></div><div><b>${topic.views}</b><small>مشاهدة</small></div><div class="topic-like">♡ ${topic.likes}</div></div></article>`;
+    <div class="topic-stats"><div><b>${topic.replies}</b><small>ردود</small></div><div><b>${topic.views}</b><small>مشاهدة</small></div><button class="topic-like topic-like-button" type="button" data-like-topic="${safe(topic.id)}" aria-label="إعجاب بالموضوع">♡ <span>${topic.likes}</span></button></div></article>`;
 }
 function renderPagination(meta) {
   const nav = $('#forum-pagination');
@@ -68,6 +68,18 @@ async function loadTopics() {
     if (!response.ok) throw new Error('topics_unavailable');
     const data = await response.json();
     $('#category-topics').innerHTML = (data.topics || []).map(renderTopic).join('');
+    $('#category-topics').querySelectorAll('[data-like-topic]').forEach((button) => button.addEventListener('click', async () => {
+      try {
+        const session = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json());
+        if (!session.authenticated) { location.href = '/account.html'; return; }
+        button.disabled = true;
+        const response = await fetch('/api/forum/like', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ targetType: 'topic', targetId: button.dataset.likeTopic }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error('تعذر تسجيل الإعجاب.');
+        button.setAttribute('aria-pressed', String(result.liked)); button.querySelector('span').textContent = String(result.likes);
+      } catch { $('#category-state').hidden = false; $('#category-state').textContent = 'تعذر تسجيل الإعجاب حالياً.'; }
+      finally { button.disabled = false; }
+    }));
     $('#category-state').hidden = Boolean(data.topics?.length);
     if (!data.topics?.length) $('#category-state').textContent = 'لا توجد مواضيع مطابقة. كن أول من يبدأ النقاش.';
     renderPagination(data.pagination);
