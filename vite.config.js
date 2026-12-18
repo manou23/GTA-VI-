@@ -1,7 +1,21 @@
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
+
+const page = (name) => fileURLToPath(new URL(name, import.meta.url));
 
 export default defineConfig({
   base: '/',
-  build: { outDir: 'dist', emptyOutDir: true, sourcemap: true },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    sourcemap: true,
+    rollupOptions: {
+      input: {
+        home: page('./index.html'),
+        guides: page('./guides.html'),
+        discoveries: page('./discoveries.html')
+      }
+    }
+  },
   server: { host: '0.0.0.0' }
 });
