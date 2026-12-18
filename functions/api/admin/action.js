@@ -1,12 +1,14 @@
-import { json, requireSameOrigin, currentUser } from '../../_lib/auth.js';
+import { json, requireSameOrigin, currentUser, rateLimit } from '../../_lib/auth.js';
 const allowed=new Set(['hide','restore','lock','pin','unpin','suspend','unsuspend','remove','warn']);
 export async function onRequestPost({request,env}){
  if(!env.COMMUNITY_DB)return json({error:'service_unavailable'},503);
  if(!requireSameOrigin(request))return json({error:'origin_rejected'},403);
+ if(Number(request.headers.get('content-length')||0)>4096)return json({error:'payload_too_large'},413);
  try{
   const moderator=await currentUser(request,env);
   if(!moderator)return json({error:'authentication_required'},401);
   if(!['moderator','admin'].includes(moderator.role))return json({error:'forbidden'},403);
+  if(!(await rateLimit(env,request,'moderation-action',moderator.id,30,3600)))return json({error:'rate_limited'},429);
   const input=await request.json();
   const reportId=String(input.reportId||'').trim();
   const type=String(input.targetType||'');
