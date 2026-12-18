@@ -1,6 +1,6 @@
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
-  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=15, s-maxage=30', 'x-content-type-options': 'nosniff' }
+  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=10, s-maxage=20', 'x-content-type-options': 'nosniff' }
 });
 
 const sortOptions = {
@@ -14,12 +14,24 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const category = url.searchParams.get('category');
   const categorySlug = category && category !== 'all' ? category : null;
-  const requestedSort = url.searchParams.get('sort');
-  const sort = sortOptions[requestedSort] ? requestedSort : 'latest';
-  const requestedLimit = Number.parseInt(url.searchParams.get('limit') || '30', 10);
-  const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 50) : 30;
+  const sort = sortOptions[url.searchParams.get('sort')] ? url.searchParams.get('sort') : 'latest';
+  const requestedLimit = Number.parseInt(url.searchParams.get('limit') || '20', 10);
+  const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 50) : 20;
+  const requestedPage = Number.parseInt(url.searchParams.get('page') || '1', 10);
+  const page = Number.isFinite(requestedPage) ? Math.min(Math.max(requestedPage, 1), 10000) : 1;
+  const offset = (page - 1) * limit;
+  const query = (url.searchParams.get('q') || '').trim().slice(0, 100);
   const unansweredClause = sort === 'unanswered' ? "AND NOT EXISTS (SELECT 1 FROM forum_replies ur WHERE ur.topic_id = t.id AND ur.status = 'published')" : '';
+  const searchClause = query ? 'AND (instr(t.title, ?) > 0 OR instr(t.body, ?) > 0)' : '';
   try {
+    const total = await env.COMMUNITY_DB.prepare(`
+      SELECT COUNT(*) AS total
+      FROM forum_topics t
+      INNER JOIN forum_categories c ON c.id = t.category_id
+      INNER JOIN users u ON u.id = t.user_id
+      WHERE t.status = 'published' AND c.is_active = 1 AND u.status = 'active'
+        AND (? IS NULL OR c.slug = ?) ${unansweredClause} ${searchClause}
+    `).bind(...[categorySlug, categorySlug, ...(query ? [query, query] : [])]).first();
     const result = await env.COMMUNITY_DB.prepare(`
       SELECT t.id, t.title, t.body, c.slug AS category,
         u.username AS author, u.display_name AS author_name,
@@ -33,9 +45,9 @@ export async function onRequestGet({ request, env }) {
       INNER JOIN users u ON u.id = t.user_id
       LEFT JOIN forum_demo_members dm ON dm.user_id = u.id
       WHERE t.status = 'published' AND c.is_active = 1 AND u.status = 'active'
-        AND (? IS NULL OR c.slug = ?) ${unansweredClause}
-      ORDER BY ${sortOptions[sort]} LIMIT ?
-    `).bind(categorySlug, categorySlug, limit).all();
+        AND (? IS NULL OR c.slug = ?) ${unansweredClause} ${searchClause}
+      ORDER BY ${sortOptions[sort]} LIMIT ? OFFSET ?
+    `).bind(...[categorySlug, categorySlug, ...(query ? [query, query] : []), limit, offset]).all();
     const rows = result.results || [];
     const ids = rows.map((row) => row.id);
     let replyRows = [];
@@ -60,13 +72,17 @@ export async function onRequestGet({ request, env }) {
       list.push({ id: reply.id, body: reply.body, author: reply.author_name, authorIsDemo: Boolean(reply.author_is_demo), created: Date.parse(reply.created_at) || 0 });
       replyMap.set(reply.topic_id, list);
     }
-    return json({ topics: rows.map((row) => ({
-      id: row.id, title: row.title, body: row.body, category: row.category,
-      author: row.author_name || row.author, authorIsDemo: Boolean(row.author_is_demo),
-      replies: Number(row.reply_count || 0), recentReplies: replyMap.get(row.id) || [],
-      views: Number(row.views || 0), likes: Number(row.like_count || 0), pinned: Boolean(row.pinned),
-      created: Date.parse(row.created) || 0, time: row.created || ''
-    })) });
+    const totalCount = Number(total?.total || 0);
+    return json({
+      topics: rows.map((row) => ({
+        id: row.id, title: row.title, body: row.body, category: row.category,
+        author: row.author_name || row.author, authorIsDemo: Boolean(row.author_is_demo),
+        replies: Number(row.reply_count || 0), recentReplies: replyMap.get(row.id) || [],
+        views: Number(row.views || 0), likes: Number(row.like_count || 0), pinned: Boolean(row.pinned),
+        created: Date.parse(row.created) || 0, time: row.created || '', lastActivity: row.last_activity || ''
+      })),
+      pagination: { page, limit, total: totalCount, pages: Math.ceil(totalCount / limit), hasNext: offset + rows.length < totalCount, hasPrevious: page > 1 }
+    });
   } catch { return json({ error: 'topics_unavailable' }, 503); }
 }
 
