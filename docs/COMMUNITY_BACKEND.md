@@ -5,7 +5,7 @@
 - The forum interface is a static Vite site.
 - The current topic composer stores drafts in the visitor's browser only.
 - Public category and topic GET endpoints are connected to the Preview D1 database; no public write endpoints exist yet.
-- Seed topics and engagement values are illustrative UI examples, not real community activity.
+- The Preview database contains clearly labelled synthetic demo accounts and discussion content (8 demo members, 14 topics, 28 replies) for layout testing. A disclosure banner and per-author demo labels identify this content.
 - `functions/api/health.js` is a read-only Pages Function health check. It checks the existing `COMMUNITY_DB` binding and does not create accounts or accept posts.
 - `migrations/0001_leonida_forum.sql` was applied to the Preview-only D1 database on 18 December 2026. The schema was verified read-only after application.
 
@@ -51,12 +51,13 @@ The migration creates only new `forum_*` tables:
 ## Rollout sequence
 
 1. Preview D1 binding and additive forum schema are connected and verified.
-2. Review the legacy account/session implementation and password verifier before connecting login.
-3. Implement and test account registration, login, logout, and session rotation.
-4. Implement authenticated topic creation, replies, reactions, and pagination.
-5. Add profiles, notifications, and private messaging.
-6. Add reports, moderation tools, reputation rules, and admin audit views.
-7. Only after preview validation, separately approve any production database, production binding, or public launch.
+2. Exclude every user present in `forum_demo_members` from authentication, account recovery, and session issuance. Never allow login with demo placeholder password fields.
+3. Review the legacy account/session implementation and password verifier before connecting login.
+4. Implement and test account registration, login, logout, and session rotation.
+5. Implement authenticated topic creation, replies, reactions, and pagination.
+6. Add profiles, notifications, and private messaging.
+7. Add reports, moderation tools, reputation rules, and admin audit views.
+8. Only after preview validation, separately approve any production database, production binding, or public launch.
 
 ## Safe activation
 
