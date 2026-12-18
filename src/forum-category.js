@@ -13,7 +13,7 @@ let categories = [];
 function renderTopic(topic) {
   return `<article class="topic-card">
     <div class="topic-avatar">${safe((topic.author || 'ع').slice(0,1))}</div>
-    <div class="topic-content"><div class="topic-meta"><span class="topic-category">${safe(topic.category_name || '')}</span>${topic.pinned ? '<span class="pinned-label">موضوع مثبت</span>' : ''}</div>
+    <div class="topic-content"><div class="topic-meta"><span class="topic-category">${safe(categories.find((item) => item.slug === topic.category)?.name || '')}</span>${topic.pinned ? '<span class="pinned-label">موضوع مثبت</span>' : ''}</div>
     <h3><a class="topic-title-link" href="/forum-topic.html?id=${encodeURIComponent(topic.id)}">${safe(topic.title)}</a></h3>
     <p>${safe(topic.body)}</p><div class="topic-bottom"><span class="topic-author">${safe(topic.author)}</span>${topic.authorIsDemo ? '<span class="demo-member-label">حساب تجريبي</span>' : ''}<span>·</span><span>${safe(topic.time || '')}</span></div></div>
     <div class="topic-stats"><div><b>${topic.replies}</b><small>ردود</small></div><div><b>${topic.views}</b><small>مشاهدة</small></div><div class="topic-like">♡ ${topic.likes}</div></div></article>`;
@@ -48,6 +48,11 @@ async function loadCategory() {
     $('#category-description').textContent = category.description || '';
     $('#category-stats').innerHTML = `<span>${Number(category.topic_count || 0)} موضوع</span><span>${Number(category.reply_count || 0)} مشاركة</span>`;
     document.title = category.name + ' | منتديات LEONIDA';
+    const children = categories.filter((item) => Number(item.parent_id) === Number(category.id));
+    if (children.length) {
+      $('#category-subforums').hidden = false;
+      $('#category-subforums').innerHTML = `<b>الأقسام الفرعية</b><div>${children.map((child) => `<a href="/forum-category.html?slug=${encodeURIComponent(child.slug)}">${safe(child.name)} <small>${Number(child.topic_count || 0)}</small></a>`).join('')}</div>`;
+    }
     await loadTopics();
   } catch {
     $('#category-state').textContent = 'تعذر العثور على هذا القسم أو تحميل بياناته. < العودة إلى فهرس المنتديات.';
