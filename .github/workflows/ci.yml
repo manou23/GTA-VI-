@@ -26,6 +26,8 @@ jobs:
           test -s dist/discoveries.html
           test -s dist/assets
           test -s functions/api/health.js
+          test -s functions/api/forum/categories.js
+          test -s functions/api/forum/topics.js
           grep -q 'CREATE TABLE IF NOT EXISTS users' migrations/0001_leonida_forum.sql
           grep -q 'CREATE TABLE IF NOT EXISTS forum_moderation_actions' migrations/0001_leonida_forum.sql
           grep -q 'LEONIDA_DB' docs/COMMUNITY_BACKEND.md
