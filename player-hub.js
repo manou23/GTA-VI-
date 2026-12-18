@@ -100,5 +100,64 @@ importInput?.addEventListener('change',async()=>{
  }catch(error){put('hub-feedback',error.message||'تعذر استعادة النسخة الاحتياطية.')}
 });
 
+
+const accountStatus=document.getElementById('hub-account-status');
+const profileForm=document.getElementById('hub-profile-form');
+const accountFeedback=document.getElementById('hub-account-feedback');
+const accountMessage=(message)=>{if(accountFeedback)accountFeedback.textContent=message};
+const accountApi=async(url,options={})=>{
+ const response=await fetch(url,{credentials:'same-origin',cache:'no-store',...options,headers:{'content-type':'application/json',...(options.headers||{})}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'خدمة الحساب غير متاحة حالياً.');
+ return data;
+};
+(async()=>{
+ try{
+  const data=await accountApi('/api/auth/me');
+  if(!data.user){
+   accountStatus.textContent='لا توجد جلسة حساب نشطة. خدمات إنشاء الحساب وتسجيل الدخول غير مفعّلة في الإنتاج حالياً.';
+   return;
+  }
+  const user=data.user;
+  accountStatus.replaceChildren();
+  const summary=document.createElement('div');
+  const title=document.createElement('b');title.textContent=user.displayName+' · @'+user.username;
+  const note=document.createElement('p');note.textContent='حساب متصل. يمكنك تعديل بيانات الملف والتحكم في ظهور ملخص تقدمك.';
+  summary.append(title,note);accountStatus.append(summary);
+  profileForm.hidden=false;
+  profileForm.elements.displayName.value=user.displayName||'';
+  profileForm.elements.platform.value=user.platform||'';
+  profileForm.elements.bio.value=user.bio||'';
+  profileForm.elements.progressPublic.checked=Boolean(user.progressPublic);
+ }catch(error){
+  accountStatus.textContent='الحسابات السحابية غير متاحة حالياً. بيانات تقدمك المحلية لا تتأثر.';
+ }
+})();
+profileForm?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget,button=form.querySelector('[type="submit"]');button.disabled=true;accountMessage('جارٍ حفظ إعدادات الملف...');
+ try{
+  const result=await accountApi('/api/auth/me',{method:'PATCH',body:JSON.stringify({
+   displayName:form.elements.displayName.value,
+   platform:form.elements.platform.value,
+   bio:form.elements.bio.value,
+   progressPublic:form.elements.progressPublic.checked
+  })});
+  const user=result.user;
+  accountStatus.textContent='تم تحديث ملف @'+user.username+'. إعداد الخصوصية: '+(user.progressPublic?'التقدم عام':'التقدم خاص')+'.';
+  accountMessage('تم حفظ التغييرات بنجاح.');
+ }catch(error){accountMessage(error.message)}
+ finally{button.disabled=false}
+});
+document.getElementById('hub-logout')?.addEventListener('click',async event=>{
+ const button=event.currentTarget;button.disabled=true;
+ try{
+  await accountApi('/api/auth/logout',{method:'POST',body:'{}'});
+  profileForm.hidden=true;
+  accountStatus.textContent='تم تسجيل الخروج. بقيت بيانات التقدم المحلية محفوظة على هذا الجهاز.';
+ }catch(error){accountMessage(error.message)}
+ finally{button.disabled=false}
+});
+
 (async()=>{try{const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw new Error('offline');const data=await response.json();if(data.user)put('storage-status','جلسة حساب نشطة · التقدم المعروض محلي')}catch(error){/* Keep the local-first dashboard available if account services are offline. */}})();
 })();
