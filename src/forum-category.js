@@ -9,6 +9,7 @@ let page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1);
 let sort = 'latest';
 let query = '';
 let categories = [];
+let currentCategory = null;
 
 function renderTopic(topic) {
   return `<article class="topic-card">
@@ -42,6 +43,7 @@ async function loadCategory() {
     const data = await response.json();
     categories = data.categories || [];
     const category = categories.find((item) => item.slug === slug);
+    currentCategory = category;
     if (!category) throw new Error('category_not_found');
     $('#category-title').textContent = category.name;
     $('#category-breadcrumb').textContent = category.name;
@@ -102,5 +104,26 @@ window.addEventListener('popstate', () => {
   page = Math.max(1, Number.parseInt(new URLSearchParams(location.search).get('page') || '1', 10) || 1);
   loadTopics();
 });
+
+const composer=$('#category-composer');
+$('#category-new-topic').addEventListener('click',()=>composer.showModal());
+$('#category-composer-close').addEventListener('click',()=>composer.close());
+$('#category-composer-cancel').addEventListener('click',()=>composer.close());
+$('#category-topic-form').addEventListener('submit',async(event)=>{
+ event.preventDefault();
+ const form=event.currentTarget,button=event.submitter;
+ const session=await fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.json()).catch(()=>({authenticated:false}));
+ if(!session.authenticated){location.href='/account.html';return;}
+ const values=Object.fromEntries(new FormData(form));
+ button.disabled=true;
+ try{
+  const response=await fetch('/api/forum/topics',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({title:values.title,body:values.body,category:currentCategory?.slug||slug})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.message||'تعذر نشر الموضوع.');
+  composer.close();form.reset();page=1;await loadTopics();
+ }catch(error){alert(error.message||'تعذر نشر الموضوع.');}
+ finally{button.disabled=false;}
+});
+
 if (!slug) $('#category-state').textContent = 'رابط القسم غير مكتمل. اختر قسماً من فهرس المنتديات.';
 else loadCategory();
