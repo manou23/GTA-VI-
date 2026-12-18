@@ -1,66 +1,53 @@
 # LEONIDA Community Backend
 
-## Current status
+## Current Preview implementation
 
-- The forum interface is a static Vite site.
-- The current topic composer stores drafts in the visitor's browser only.
-- Public category and topic GET endpoints are connected to the Preview D1 database; no public write endpoints exist yet.
-- The Preview database contains clearly labelled synthetic demo accounts and discussion content (8 demo members, 14 topics, 28 replies) for layout testing. A disclosure banner and per-author demo labels identify this content.
-- `functions/api/health.js` is a read-only Pages Function health check. It checks the existing `COMMUNITY_DB` binding and does not create accounts or accept posts.
-- `migrations/0001_leonida_forum.sql` was applied to the Preview-only D1 database on 18 December 2026. The schema was verified read-only after application.
+- Arabic RTL forum homepage with a classic parent-board / sub-board directory structure inspired by established discussion forums.
+- Dedicated topic and category pages. Category browsing supports server-side search, sorting, and pagination.
+- Public read APIs: `/api/forum/categories`, `/api/forum/topics`, `/api/forum/topic`.
+- Member account UI: `/account.html`.
+- Authentication APIs: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, and `POST /api/auth/logout`.
+- New account passwords use Web Crypto PBKDF2-HMAC-SHA-256 with 600,000 iterations and a random 128-bit salt. No plaintext password is stored.
+- Sessions use 256-bit random opaque tokens. Only SHA-256 token hashes are stored in the existing `sessions` table. The browser cookie is `HttpOnly; Secure; SameSite=Lax; Path=/`.
+- Mutating authentication requests require a same-origin Origin header. Registration and login have D1-backed per-IP/username throttles.
+- Demo users in `forum_demo_members` are excluded from authentication and session lookup.
+- The eight demo members and their 14 topics / 28 replies remain explicitly labelled as synthetic preview content.
+- Public topic creation, public replies, reactions, profile editing, private messages, notifications, and moderator actions are not yet enabled.
 
-## Existing infrastructure discovered
+## Existing Preview infrastructure
 
-The Cloudflare Pages project already exposes a D1 database binding named `COMMUNITY_DB` in its Preview deployments. The database is named `leonida-community-preview` and already contains the tables `users`, `sessions`, `posts`, `post_comments`, `post_likes`, `post_reports`, `progress`, and `auth_events`.
+The Cloudflare Pages Preview environment exposes a D1 binding named `COMMUNITY_DB`, connected to `leonida-community-preview`. Its existing `users` and `sessions` tables are reused without alteration. The session schema stores `id`, `user_id`, `token_hash`, `expires_at`, and `created_at`.
 
-The existing account model includes username, display name, password hash and salt, platform, bio, public-progress preference, and account status. Existing sessions store token hashes and expiry. The new forum schema deliberately reuses these existing `users` and `sessions` tables; it does not recreate, alter, or delete them. New tables use the `forum_` prefix to avoid collisions with the earlier player-community system.
+A read-only schema inspection found no non-demo user accounts in the Preview database at the time of review. No user password values or session tokens were read. Demo placeholder credentials are never accepted.
 
-All schema inspection so far has been read-only. Existing user or session records were not queried or modified.
+## Migrations
 
-## Planned architecture
+- `0001_leonida_forum.sql`: forum boards, topics, replies, reactions, messaging, notification, moderation, and reputation tables. Applied to Preview on 18 December 2026.
+- `0002_preview_demo_content.sql`: synthetic demo data only; do not apply to production.
+- `0003_forum_hierarchy_and_auth_limits.sql`: adds `parent_id` for nested boards and the `forum_auth_rate_limits` table. This migration must be applied to Preview before registration/login and the nested directory can operate. It is additive and does not alter existing users or sessions.
 
-- Cloudflare Pages Functions: same-origin `/api/*` endpoints.
-- Existing Cloudflare D1 Preview binding: `COMMUNITY_DB`.
-- D1 forum extension: categories, topics, replies, reactions, private conversations, notifications, reports, moderation actions, and reputation events.
-- Cloudflare Turnstile: bot challenge on registration and other abuse-prone public actions, verified server-side.
-- No paid external services are required by this design.
+## Security and launch gates
 
-## Additive data model
+1. The new account password format is versioned as `pbkdf2-sha256$600000$...`. Existing legacy password formats are not silently guessed or migrated. If real legacy accounts are introduced later, identify and test their original verifier before supporting their login.
+2. Registration currently has no email verification because the existing account schema has no verified-email field. Add verification and a recovery channel before opening registration to a broad public audience.
+3. Add Cloudflare Turnstile and verify its token server-side before enabling open public registration. Current D1 throttling is a baseline, not a substitute for bot protection.
+4. Add per-account and per-IP throttles to every public write endpoint. Keep request bodies bounded and use prepared statements.
+5. All mutating endpoints must enforce same-origin / CSRF protections and validate user status and role server-side.
+6. Moderator/admin authorization must be checked in the API, never only in the interface.
+7. Private messages must be accessible only to conversation members and must not appear in public logs.
+8. Keep moderation actions auditable. Prefer hidden / removed states over destructive deletion where appropriate.
+9. Add automated tests for authentication, authorization, CSRF, validation, rate limiting, and privacy before public launch.
 
-The migration creates only new `forum_*` tables:
-- `forum_member_roles` maps existing users to member/moderator/admin roles without changing the legacy users table.
-- `forum_categories`, `forum_topics`, and `forum_replies` power the discussion board.
-- `forum_topic_likes` and `forum_reply_likes` prevent duplicate reactions per member.
-- `forum_conversations`, `forum_conversation_members`, and `forum_messages` support private messaging.
-- `forum_notifications` tracks replies, mentions, likes, messages, and moderation notices.
-- `forum_reports` and `forum_moderation_actions` provide moderation queues and an audit trail.
-- `forum_reputation_events` records reputation changes.
+## Remaining implementation sequence
 
-## Security requirements before public writes
+1. Apply migration 0003 to the Preview D1 database only, then test registration, login, session lookup, logout, and rate limits end to end.
+2. Add authenticated topic creation, replies, quoting, and reactions.
+3. Add public member profiles and profile activity.
+4. Add reporting, moderator queues, admin tools, and audit history.
+5. Add notifications and private messaging with strict membership checks.
+6. Add Turnstile and email verification / recovery before a public registration launch.
+7. Only after Preview validation, separately approve any production database, production binding, or public rollout.
 
-1. Preserve the existing password verifier until its exact algorithm is confirmed. New password storage must use a maintained password-hashing implementation (Argon2id preferred where supported); plaintext passwords are never stored.
-2. Session cookies must be `HttpOnly`, `Secure`, and `SameSite=Lax` or stricter, with opaque high-entropy tokens. Store only a cryptographic hash of each token in D1.
-3. Mutating requests must validate origin/CSRF protections, payload shape, length limits, and the authenticated user's status and role.
-4. Use prepared SQL statements for every user-supplied value.
-5. Add per-account and per-IP rate limits; verify Turnstile server-side on registration and high-risk actions.
-6. Enforce moderator/admin authorization on the server, never only in the UI.
-7. Private messages must be accessible only to conversation members. Do not expose message bodies in public logs or notifications.
-8. Keep moderation actions auditable. Use status/tombstone fields where appropriate.
-9. Add automated tests for authentication, authorization, CSRF, validation, rate limiting, and privacy before enabling public writes.
+## Safety boundary
 
-## Rollout sequence
-
-1. Preview D1 binding and additive forum schema are connected and verified.
-2. Exclude every user present in `forum_demo_members` from authentication, account recovery, and session issuance. Never allow login with demo placeholder password fields.
-3. Review the legacy account/session implementation and password verifier before connecting login.
-4. Implement and test account registration, login, logout, and session rotation.
-5. Implement authenticated topic creation, replies, reactions, and pagination.
-6. Add profiles, notifications, and private messaging.
-7. Add reports, moderation tools, reputation rules, and admin audit views.
-8. Only after preview validation, separately approve any production database, production binding, or public launch.
-
-## Safe activation
-
-Do not apply migrations or run writes against any database during routine code changes. The Pages Preview deployment metadata already shows the `COMMUNITY_DB` binding, but the production environment must be checked independently before any production work. The health endpoint is read-only and returns HTTP 503 when the binding is missing or unavailable.
-
-Cloudflare Pages supports D1 bindings through **Workers & Pages → the Pages project → Settings → Bindings**. Never point preview tests at production data.
+All work remains on `feat/leonida-community-forum` and the Cloudflare Pages Preview environment. Do not apply demo seeds to production, do not modify production bindings or databases, and do not merge the pull request without separate approval.
