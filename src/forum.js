@@ -73,10 +73,12 @@ function topicCard(topic) {
       <p>${safe(topic.body)}</p>
       <div class="topic-bottom">
         <span class="topic-author">${safe(author)}</span>
+        ${topic.authorIsDemo ? '<span class="demo-member-label">حساب تجريبي</span>' : ''}
         <span class="topic-dot">·</span>
         <span>${safe(topic.local ? 'محفوظ محلياً' : relativeTime(topic.created))}</span>
       </div>
     </div>
+    ${(topic.recentReplies || []).length ? `<div class="topic-reply-preview"><span>آخر الردود</span>${topic.recentReplies.map((reply) => `<p><b>${safe(reply.author)}</b> ${reply.authorIsDemo ? '<i>تجريبي</i>' : ''}: ${safe(reply.body)}</p>`).join('')}</div>` : ''}
     <div class="topic-stats">
       <div><b>${Number(topic.replies || 0)}</b><small>ردود</small></div>
       <div><b>${Number(topic.views || 0).toLocaleString('en')}</b><small>مشاهدة</small></div>
@@ -153,7 +155,9 @@ async function loadPublicTopics() {
       replies: Number(topic.replies) || 0,
       views: Number(topic.views) || 0,
       likes: Number(topic.likes) || 0,
-      local: false
+      local: false,
+      authorIsDemo: Boolean(topic.authorIsDemo),
+      recentReplies: Array.isArray(topic.recentReplies) ? topic.recentReplies : []
     }));
     apiError = false;
     render();
