@@ -12,9 +12,10 @@
 - Mutating authentication requests require a same-origin Origin header. Registration and login have D1-backed per-IP/username throttles. Topic/reply writes are throttled per member and client IP.
 - Demo users in `forum_demo_members` are excluded from authentication and session lookup.
 - The eight demo members and their 14 topics / 28 replies remain explicitly labelled as synthetic preview content.
+- Public member profile pages show public profile fields, member role, join date, contribution counts, and recent topics; private account data is never returned.
 - Authenticated members can publish public topics and replies. Replying to another member creates a notification, and the UI supports quoting existing replies.
 - Topic creation and replies are protected by same-origin checks, authenticated sessions, payload limits, prepared statements, and D1-backed per-member throttles.
-- Reactions, profile editing, private messages, notification inbox, and moderator actions are not yet exposed in the UI/API.
+- Reactions, profile editing, notification inbox, private messages, and moderator actions are not yet exposed in the UI/API.
 
 ## Existing Preview infrastructure
 
