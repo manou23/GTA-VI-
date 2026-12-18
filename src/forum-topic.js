@@ -16,8 +16,26 @@ async function load(){
   $('#detail-title').textContent=t.title;
   $('#detail-meta').textContent='بواسطة '+t.author_name+(t.authorIsDemo?' · حساب تجريبي':'')+' · '+time(t.created_at)+' · '+t.views+' مشاهدة · '+t.replies+' رد';
   const posts=[{id:'opening',body:t.body,author_name:t.author_name,author_username:t.author_username,created_at:t.created_at,authorIsDemo:t.authorIsDemo},...(data.replies||[])];
-  $('#post-list').innerHTML=posts.map((p,i)=>`<article class="forum-post"><aside class="post-author"><div class="post-avatar">${safe((p.author_name||'ع').slice(0,1))}</div><b>${safe(p.author_name)}</b><small>${safe(p.author_username||'عضو')}</small>${p.authorIsDemo?'<em>حساب تجريبي</em>':''}<span>${i===0?'صاحب الموضوع':'عضو'}</span></aside><div class="post-content"><div class="post-head"><b>${i===0?'المشاركة الأصلية':'رد رقم '+i}</b><time>${safe(time(p.created_at))}</time></div><div class="post-body">${safe(p.body).replace(/\n/g,'<br>')}</div><div class="post-foot">LEONIDA COMMUNITY · ${String(i+1).padStart(2,'0')}</div></div></article>`).join('');
+  $('#post-list').innerHTML=posts.map((p,i)=>`<article class="forum-post"><aside class="post-author"><div class="post-avatar">${safe((p.author_name||'ع').slice(0,1))}</div><b>${safe(p.author_name)}</b><small>${safe(p.author_username||'عضو')}</small>${p.authorIsDemo?'<em>حساب تجريبي</em>':''}<span>${i===0?'صاحب الموضوع':'عضو'}</span></aside><div class="post-content"><div class="post-head"><b>${i===0?'المشاركة الأصلية':'رد رقم '+i}</b><time>${safe(time(p.created_at))}</time></div><div class="post-body">${safe(p.body).replace(/\n/g,'<br>')}</div><div class="post-foot">LEONIDA COMMUNITY · ${String(i+1).padStart(2,'0')} ${i>0?`<button type="button" data-quote="${safe(p.id)}">اقتباس</button>`:''}</div></div></article>`).join('');
   $('#topic-loading').hidden=true;$('#topic-detail').hidden=false;
+  try { const session = await fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.json()); $('#reply-form').hidden = !session.authenticated; $('#reply-auth-note').hidden = Boolean(session.authenticated); } catch { $('#reply-form').hidden=true; $('#reply-auth-note').hidden=false; }
+  document.querySelectorAll('[data-quote]').forEach(button=>button.addEventListener('click',()=>{ $('#reply-form').hidden=false; $('#reply-auth-note').hidden=true; $('#reply-form [name=quotedReplyId]').value=button.dataset.quote; $('#quote-preview').hidden=false; $('#quote-preview').textContent='رد مقتبس: '+button.dataset.quote; $('#reply-form textarea').focus(); }));
  }catch{$('#topic-loading').hidden=true;$('#topic-error').hidden=false;}
 }
+
+$('#reply-form')?.addEventListener('submit', async (event) => {
+ event.preventDefault();
+ const form=event.currentTarget,button=form.querySelector('[type=submit]'),status=$('#reply-form-status');
+ const body=String(new FormData(form).get('body')||'').trim();
+ if(!body)return;
+ button.disabled=true;status.textContent='جارٍ نشر الرد...';
+ try{
+  const response=await fetch('/api/forum/replies',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({topicId:id,body,quotedReplyId:form.elements.quotedReplyId.value||null})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.message||(data.error==='authentication_required'?'سجّل الدخول أولاً.':'تعذر نشر الرد.'));
+  form.reset();$('#quote-preview').hidden=true;status.textContent='تم نشر ردك.';await load();
+ }catch(error){status.textContent=error.message||'تعذر نشر الرد.';}
+ finally{button.disabled=false;}
+});
+
 load();
