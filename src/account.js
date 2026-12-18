@@ -25,6 +25,7 @@ async function refreshSession() {
     $('#account-name').textContent = data.user.display_name;
     $('#account-username').textContent = '@' + data.user.username + ' · ' + data.user.role;
     $('#profile-link').href = '/profile.html?username=' + encodeURIComponent(data.user.username);
+    $('#admin-link').hidden = !['moderator','admin'].includes(data.user.role);
     const profileForm = $('#profile-form');
     profileForm.elements.displayName.value = data.user.display_name || '';
     profileForm.elements.platform.value = data.user.platform || '';
