@@ -1,0 +1,25 @@
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#car-viewport'),status=document.querySelector('#car-status');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#101820');
+const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(5,3.1,6);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;host.prepend(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.6,0);controls.minDistance=3;controls.maxDistance=12;controls.maxPolarAngle=Math.PI*.48;
+scene.add(new THREE.HemisphereLight(0xcfe8ff,0x25202a,1.5));const key=new THREE.DirectionalLight(0xffe3c2,2.1);key.position.set(4,7,5);scene.add(key);const rim=new THREE.DirectionalLight(0xff4f91,2.4);rim.position.set(-5,3,-4);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(7,64),new THREE.MeshStandardMaterial({color:0x151d25,roughness:.72,metalness:.25}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;scene.add(floor);
+const grid=new THREE.GridHelper(14,28,0x43505c,0x26313b);grid.position.y=-.018;scene.add(grid);
+let car=null,bodyMats=[],autoSpin=true,paintHex='#b7bec8';
+function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
+const loader=new GLTFLoader();loader.load('https://models.codelove.in/library/q-cars/basic-car.glb',g=>{car=g.scene;car.scale.setScalar(1.05);const box=new THREE.Box3().setFromObject(car),center=box.getCenter(new THREE.Vector3());car.position.sub(center);car.position.y-=box.min.y;car.rotation.y=Math.PI*.18;car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{const c=m.clone();o.material=Array.isArray(o.material)?o.material.map(x=>x===m?c:x):c;bodyMats.push(c)})}});scene.add(car);applyPaint(paintHex);status.textContent='المجسم جاهز · اسحب للتدوير';},undefined,e=>{console.error(e);status.textContent='تعذر تحميل المجسم — تحقق من الاتصال';});
+function applyPaint(hex){paintHex=hex;bodyMats.forEach(m=>{m.color?.set(hex);m.metalness=.68;m.roughness=Number(document.querySelector('#paint-finish').value)});document.querySelector('#paint-name').textContent=hex.toUpperCase()}
+document.querySelectorAll('#car-colors [data-color]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#car-colors .swatch').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');applyPaint(b.dataset.color)}));
+document.querySelector('#paint-finish').addEventListener('change',e=>bodyMats.forEach(m=>m.roughness=Number(e.target.value)));
+document.querySelector('#car-light').addEventListener('input',e=>{key.intensity=Number(e.target.value)*1.7;rim.intensity=Number(e.target.value)*2});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const p={front:[0,2,7],side:[7,2,0],rear:[0,2,-7],three:[5,3,6]}[b.dataset.view];camera.position.set(...p);controls.target.set(0,.6,0)}));
+document.querySelector('#car-spin').addEventListener('click',e=>{autoSpin=!autoSpin;e.currentTarget.classList.toggle('active',autoSpin)});
+document.querySelector('#car-reset').addEventListener('click',()=>{camera.position.set(5,3.1,6);controls.target.set(0,.6,0);if(car)car.rotation.y=Math.PI*.18});
+document.querySelector('#car-save').addEventListener('click',()=>{localStorage.setItem('leonida-car-build-v1',JSON.stringify({paint:paintHex,finish:document.querySelector('#paint-finish').value,updated:new Date().toISOString()}));document.querySelector('#car-feedback').textContent='تم حفظ إعداد التخصيص على هذا الجهاز.'});
+document.querySelector('#car-clear').addEventListener('click',()=>{localStorage.removeItem('leonida-car-build-v1');document.querySelector('#paint-finish').value='0.18';applyPaint('#b7bec8');document.querySelectorAll('#car-colors .swatch').forEach((x,i)=>x.classList.toggle('selected',i===0));document.querySelector('#car-feedback').textContent='تمت إعادة التخصيص.'});
+try{const saved=JSON.parse(localStorage.getItem('leonida-car-build-v1')||'null');if(saved?.paint){paintHex=saved.paint;document.querySelector('#paint-finish').value=saved.finish||'.18';applyPaint(saved.paint);document.querySelectorAll('#car-colors .swatch').forEach(x=>x.classList.toggle('selected',x.dataset.color===saved.paint))}}catch{}
+const clock=new THREE.Clock();renderer.setAnimationLoop(()=>{const dt=clock.getDelta();controls.update();if(car&&autoSpin&&!controls.state)car.rotation.y+=dt*.22;renderer.render(scene,camera)});
