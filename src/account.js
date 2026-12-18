@@ -24,6 +24,11 @@ async function refreshSession() {
     $('#account-session').hidden = false;
     $('#account-name').textContent = data.user.display_name;
     $('#account-username').textContent = '@' + data.user.username + ' · ' + data.user.role;
+    $('#profile-link').href = '/profile.html?username=' + encodeURIComponent(data.user.username);
+    const profileForm = $('#profile-form');
+    profileForm.elements.displayName.value = data.user.display_name || '';
+    profileForm.elements.platform.value = data.user.platform || '';
+    profileForm.elements.bio.value = data.user.bio || '';
   } catch { /* The public login form remains available when no session exists. */ }
 }
 $('#login-form').addEventListener('submit', async (event) => {
@@ -40,6 +45,15 @@ $('#register-form').addEventListener('submit', async (event) => {
   catch (error) { showMessage(error.message, true); }
   finally { button.disabled = false; }
 });
+
+$('#profile-form').addEventListener('submit', async (event) => {
+  event.preventDefault(); const button=event.submitter;button.disabled=true;showMessage('جارٍ حفظ الملف الشخصي...');
+  const data=Object.fromEntries(new FormData(event.currentTarget));
+  try { await request('/api/forum/profile-update',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});$('#account-name').textContent=data.displayName;showMessage('تم تحديث ملفك الشخصي.'); }
+  catch(error){showMessage(error.message,true);}
+  finally{button.disabled=false;}
+});
+
 $('#logout-button').addEventListener('click', async () => {
   try { await request('/api/auth/logout', { method: 'POST' }); $('#account-session').hidden = true; $('#account-forms').hidden = false; setMode('login'); showMessage('تم تسجيل الخروج.'); }
   catch (error) { showMessage(error.message, true); }
