@@ -22,11 +22,13 @@ export async function onRequestPost({ request, env }) {
     const passwordData = await hashPassword(password);
     const userId = crypto.randomUUID();
     const now = new Date().toISOString();
-    await env.COMMUNITY_DB.prepare(`
-      INSERT INTO users (id,username,display_name,password_hash,password_salt,platform,bio,progress_public,status,created_at,updated_at)
-      VALUES (?,?,?,?,?,?,?,0,'active',?,?)
-    `).bind(userId, username, displayName, passwordData.encoded, passwordData.salt, platform, '', now, now).run();
-    await env.COMMUNITY_DB.prepare("INSERT INTO forum_member_roles (user_id,role) VALUES (?,'member')").bind(userId).run();
+    await env.COMMUNITY_DB.batch([
+      env.COMMUNITY_DB.prepare(`
+        INSERT INTO users (id,username,display_name,password_hash,password_salt,platform,bio,progress_public,status,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,0,'active',?,?)
+      `).bind(userId, username, displayName, passwordData.encoded, passwordData.salt, platform, '', now, now),
+      env.COMMUNITY_DB.prepare("INSERT INTO forum_member_roles (user_id,role) VALUES (?,'member')").bind(userId)
+    ]);
     const token = await issueSession(env, userId, request);
     return json({ ok: true, user: { id: userId, username, display_name: displayName, platform, role: 'member' } }, 201, { 'set-cookie': sessionCookie(token) });
   } catch (error) {
