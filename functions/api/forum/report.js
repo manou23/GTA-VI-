@@ -2,6 +2,7 @@ import { json, requireSameOrigin, currentUser, rateLimit } from '../../_lib/auth
 export async function onRequestPost({request,env}){
  if(!env.COMMUNITY_DB)return json({error:'service_unavailable'},503);
  if(!requireSameOrigin(request))return json({error:'origin_rejected'},403);
+ if(Number(request.headers.get('content-length')||0)>4096)return json({error:'payload_too_large'},413);
  try{
   const user=await currentUser(request,env);
   if(!user)return json({error:'authentication_required'},401);
