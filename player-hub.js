@@ -47,5 +47,58 @@ document.getElementById('hub-export')?.addEventListener('click',()=>{
   put('hub-feedback','تم تجهيز ملف النسخة الاحتياطية على جهازك.');
  }catch(error){put('hub-feedback','تعذر إنشاء النسخة الاحتياطية في هذا المتصفح.')}
 });
+
+// Restore only LEONIDA-owned local data. Existing records are merged, never blindly cleared.
+const importTrigger=document.getElementById('hub-import-trigger');
+const importInput=document.getElementById('hub-import-file');
+importTrigger?.addEventListener('click',()=>importInput?.click());
+importInput?.addEventListener('change',async()=>{
+ const file=importInput.files?.[0];
+ importInput.value='';
+ if(!file)return;
+ if(file.size>2*1024*1024){put('hub-feedback','حجم الملف يتجاوز الحد الآمن (2 ميغابايت).');return}
+ try{
+  const backup=JSON.parse(await file.text());
+  if(!backup||backup.format!=='leonida-player-backup'||backup.version!==1||!backup.progress||typeof backup.progress!=='object'||Array.isArray(backup.progress)){
+   throw new Error('صيغة النسخة الاحتياطية غير معروفة.');
+  }
+  let restored=0;
+  for(const [key,value] of Object.entries(backup.progress)){
+   if(!key.startsWith(keys.progress)||key.length>160)continue;
+   if(key.endsWith('-meta')){
+    if(!value||typeof value!=='object'||Array.isArray(value))continue;
+    const current=safeRead(key,{});
+    const merged={...(current&&typeof current==='object'&&!Array.isArray(current)?current:{})};
+    for(const [id,record] of Object.entries(value)){
+     if(id.length>160||!record||typeof record!=='object'||typeof record.completed!=='boolean')continue;
+     const old=merged[id];
+     if(!old||String(record.updatedAt||'')>=String(old.updatedAt||''))merged[id]={completed:record.completed,updatedAt:String(record.updatedAt||'')};
+    }
+    localStorage.setItem(key,JSON.stringify(merged));restored++;
+   }else if(Array.isArray(value)){
+    const current=safeRead(key,[]);
+    const merged=[...new Set([...(Array.isArray(current)?current:[]),...value.filter(x=>typeof x==='string'&&x.length<=160)])].slice(0,5000);
+    localStorage.setItem(key,JSON.stringify(merged));restored++;
+   }
+  }
+  for(const [name,storageKey] of [['garage',keys.garage],['style',keys.style]]){
+   const incoming=Array.isArray(backup[name])?backup[name]:[];
+   const current=validItems(safeRead(storageKey,[]));
+   const byId=new Map(current.map(item=>[item.id,item]));
+   for(const item of incoming){
+    if(!item||typeof item!=='object'||typeof item.id!=='string'||typeof item.name!=='string')continue;
+    const clean={};
+    for(const [field,value] of Object.entries(item)){
+     if(typeof value==='string')clean[field]=value.slice(0,1200);
+     else if(typeof value==='number'||typeof value==='boolean')clean[field]=value;
+    }
+    if(clean.id&&clean.name)byId.set(clean.id,clean);
+   }
+   localStorage.setItem(storageKey,JSON.stringify([...byId.values()].slice(-50)));
+  }
+  put('hub-feedback','تم دمج النسخة الاحتياطية مع البيانات الحالية دون حذف السجلات الموجودة. أعد تحميل الصفحة لتحديث الملخص.');
+ }catch(error){put('hub-feedback',error.message||'تعذر استعادة النسخة الاحتياطية.')}
+});
+
 (async()=>{try{const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw new Error('offline');const data=await response.json();if(data.user)put('storage-status','جلسة حساب نشطة · التقدم المعروض محلي')}catch(error){/* Keep the local-first dashboard available if account services are offline. */}})();
 })();
