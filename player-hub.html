@@ -12,6 +12,18 @@
 <section><div class="section-head"><div><div class="kicker">PLAYER OVERVIEW / YOUR RECORD</div><h2>ملخص رحلتك</h2></div><p>الأرقام أدناه محسوبة من سجلات المتصفح الحالية، وليست قراءة مباشرة من ملف حفظ اللعبة.</p></div>
 <div class="hub-stats"><article class="hub-stat"><span>عناصر تقدم مكتملة</span><b id="hub-completed">—</b><small id="hub-progress-detail">من جميع القوائم المحفوظة</small></article><article class="hub-stat"><span>قوائم تقدم نشطة</span><b id="hub-lists">—</b><small>صفحات تحتوي سجلات محلية</small></article><article class="hub-stat"><span>تصاميم المرآب</span><b id="hub-garage">—</b><small>محفوظة على هذا المتصفح</small></article><article class="hub-stat"><span>إطلالات محفوظة</span><b id="hub-style">—</b><small>محفوظة على هذا المتصفح</small></article></div>
 <div class="hub-progress"><div class="hub-progress-head"><b>مؤشر تقدمك المحلي</b><span id="hub-percent">0%</span></div><div class="progress"><span id="hub-bar"></span></div><p id="hub-progress-note">ابدأ بتحديد العناصر التي أنجزتها في أدلة القصة والتروفيات والمقتنيات.</p></div></section>
+<section id="hub-account-section">
+<div class="section-head"><div><div class="kicker">ACCOUNT / PLAYER IDENTITY</div><h2>هوية اللاعب والخصوصية</h2></div><p>إعدادات الحساب لا تظهر إلا عند توفر جلسة صالحة وخدمة الحسابات.</p></div>
+<div class="hub-export-panel" id="hub-account-status" role="status" aria-live="polite"><div><b>حساب LEONIDA</b><p>جارٍ التحقق من حالة الحساب...</p></div></div>
+<form class="community-form" id="hub-profile-form" hidden>
+<label>اسم العرض<input name="displayName" minlength="2" maxlength="32" required></label>
+<label>منصة اللعب<input name="platform" maxlength="24" placeholder="PlayStation أو Xbox أو PC"></label>
+<label>نبذة قصيرة<textarea name="bio" maxlength="180" rows="3"></textarea></label>
+<label><span><input name="progressPublic" type="checkbox" style="width:auto;min-height:0"> السماح بعرض ملخص تقدمي في ملفي العام</span></label>
+<div class="hub-backup-actions"><button class="action-btn" type="submit">حفظ إعدادات الملف</button><button class="action-btn" id="hub-logout" type="button">تسجيل الخروج</button></div>
+<p class="hub-feedback" id="hub-account-feedback" role="status" aria-live="polite"></p>
+</form>
+</section>
 <section><div class="section-head"><div><div class="kicker">YOUR ACTIVITY / LOCAL LEDGER</div><h2>سجلات التقدم</h2></div><p>اختر صفحة للعودة إلى قائمتها ومتابعة تحديثها.</p></div><div class="hub-ledger" id="hub-ledger"><p>جارٍ قراءة سجلات المتصفح...</p></div></section>
 <section><div class="section-head"><div><div class="kicker">YOUR BUILDS / PERSONAL COLLECTION</div><h2>ورشتك وإطلالاتك</h2></div><p>افتح التصاميم التي أنشأتها. لا يعني حفظ التصميم أن عناصره متاحة فعلياً داخل اللعبة.</p></div>
 <div class="hub-shortcuts"><a class="hub-shortcut" href="garage.html"><span class="kicker">01 / GARAGE</span><b>ورشة المركبات</b><small id="garage-recent">لا توجد تصاميم محفوظة بعد</small><span>فتح الورشة ↗</span></a><a class="hub-shortcut" href="style.html"><span class="kicker">02 / STYLE LAB</span><b>استوديو الإطلالات</b><small id="style-recent">لا توجد إطلالات محفوظة بعد</small><span>فتح الاستوديو ↗</span></a><a class="hub-shortcut" href="completion.html"><span class="kicker">03 / ROADMAP</span><b>خطة إكمال 100%</b><small>تابع عناصر الاستكشاف والقصة والتحديات</small><span>متابعة القائمة ↗</span></a></div></section>
