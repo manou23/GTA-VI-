@@ -24,7 +24,9 @@ jobs:
           grep -q 'topic-list' dist/index.html
           grep -q 'category-board' dist/index.html
           test -s dist/forum-topic.html
+          test -s dist/forum-category.html
           test -s functions/api/forum/topic.js
+          node --check src/forum-category.js
           test -s dist/guides.html
           test -s dist/discoveries.html
           test -s dist/assets
