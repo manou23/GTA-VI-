@@ -230,56 +230,35 @@ dialog.addEventListener('click', (event) => {
   if (event.target === dialog) closeComposer();
 });
 
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const data = new FormData(form);
   const title = String(data.get('title') || '').trim();
   const body = String(data.get('body') || '').trim();
   if (!title || !body) return;
-  if (!currentUser) { alert('يلزم تسجيل الدخول لنشر موضوع. سيتم تحويلك إلى صفحة العضوية.'); location.href = '/account.html'; return; }
+  if (!currentUser) {
+    alert('يلزم تسجيل الدخول لنشر موضوع. سيتم تحويلك إلى صفحة العضوية.');
+    location.href = '/account.html';
+    return;
+  }
   const submitButton = form.querySelector('[type=submit]');
   submitButton.disabled = true;
   try {
-    const response = await fetch('/api/forum/topics', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ title, body, category: String(data.get('category') || 'general') }) });
+    const response = await fetch('/api/forum/topics', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ title, body, category: String(data.get('category') || 'general') })
+    });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || 'تعذر نشر الموضوع.');
-    form.reset(); closeComposer(); setCategory('all'); search.value = ''; await loadPublicTopics();
+    form.reset(); closeComposer(); setCategory('all'); search.value = '';
+    await loadPublicTopics();
     document.querySelector('#feed').scrollIntoView({ behavior: 'smooth' });
-  } catch (error) { alert(error.message || 'تعذر نشر الموضوع.'); }
-  finally { submitButton.disabled = false; }
-  return;
-
-  userTopics.unshift({
-    id: `local-${crypto.randomUUID()}`,
-    title,
-    body,
-    category: String(data.get('category') || 'general'),
-    author: 'أنت',
-    replies: 0,
-    views: 0,
-    likes: 0,
-    created: Date.now(),
-    local: true
-  });
-
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(userTopics));
-  } catch {
-    alert('تعذر الحفظ في مساحة التخزين المحلية.');
-    return;
+  } catch (error) {
+    alert(error.message || 'تعذر نشر الموضوع.');
+  } finally {
+    submitButton.disabled = false;
   }
-
-  form.reset();
-  closeComposer();
-  setCategory('all');
-  search.value = '';
-  sortMode = 'latest';
-  document.querySelectorAll('.feed-tab').forEach((tab) => {
-    tab.classList.toggle('active', tab.dataset.sort === 'latest');
-  });
-  render();
-  loadPublicTopics();
-  document.querySelector('#feed').scrollIntoView({ behavior: 'smooth' });
 });
 
 document.addEventListener('keydown', (event) => {
