@@ -15,7 +15,8 @@ export default defineConfig({
         guides: page('./guides.html'),
         discoveries: page('./discoveries.html'),
         forumTopic: page('./forum-topic.html'),
-        forumCategory: page('./forum-category.html')
+        forumCategory: page('./forum-category.html'),
+        account: page('./account.html')
       }
     }
   },
