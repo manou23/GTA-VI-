@@ -31,6 +31,7 @@ jobs:
           test -s dist/notifications.html
           test -s functions/api/forum/topic.js
           test -s functions/api/forum/profile.js
+          test -s functions/api/forum/profile-update.js
           test -s functions/api/forum/like.js
           test -s functions/api/forum/notifications.js
           test -s functions/api/forum/replies.js
