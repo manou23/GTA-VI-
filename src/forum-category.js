@@ -1,0 +1,89 @@
+import './styles.css';
+import './forum.css';
+
+const $ = (selector) => document.querySelector(selector);
+const safe = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[char]);
+const params = new URLSearchParams(location.search);
+const slug = (params.get('slug') || '').trim().slice(0, 80);
+let page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1);
+let sort = 'latest';
+let query = '';
+let categories = [];
+
+function renderTopic(topic) {
+  return `<article class="topic-card">
+    <div class="topic-avatar">${safe((topic.author || 'ع').slice(0,1))}</div>
+    <div class="topic-content"><div class="topic-meta"><span class="topic-category">${safe(topic.category_name || '')}</span>${topic.pinned ? '<span class="pinned-label">موضوع مثبت</span>' : ''}</div>
+    <h3><a class="topic-title-link" href="/forum-topic.html?id=${encodeURIComponent(topic.id)}">${safe(topic.title)}</a></h3>
+    <p>${safe(topic.body)}</p><div class="topic-bottom"><span class="topic-author">${safe(topic.author)}</span>${topic.authorIsDemo ? '<span class="demo-member-label">حساب تجريبي</span>' : ''}<span>·</span><span>${safe(topic.time || '')}</span></div></div>
+    <div class="topic-stats"><div><b>${topic.replies}</b><small>ردود</small></div><div><b>${topic.views}</b><small>مشاهدة</small></div><div class="topic-like">♡ ${topic.likes}</div></div></article>`;
+}
+function renderPagination(meta) {
+  const nav = $('#forum-pagination');
+  if (!meta || meta.pages <= 1) { nav.innerHTML = ''; return; }
+  const start = Math.max(1, Math.min(meta.pages - 4, page - 2));
+  const end = Math.min(meta.pages, start + 4);
+  let html = `<button type="button" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>السابق</button>`;
+  for (let n = start; n <= end; n++) html += `<button type="button" data-page="${n}" class="${n === page ? 'active' : ''}" aria-current="${n === page ? 'page' : 'false'}">${n}</button>`;
+  html += `<button type="button" data-page="${page + 1}" ${page >= meta.pages ? 'disabled' : ''}>التالي</button><span>صفحة ${page} من ${meta.pages} · ${meta.total} موضوعاً</span>`;
+  nav.innerHTML = html;
+  nav.querySelectorAll('[data-page]').forEach((button) => button.addEventListener('click', () => {
+    const next = Number(button.dataset.page);
+    if (next < 1 || next > meta.pages || next === page) return;
+    page = next;
+    const nextUrl = new URL(location.href); nextUrl.searchParams.set('page', String(page)); history.pushState({}, '', nextUrl);
+    loadTopics();
+  }));
+}
+async function loadCategory() {
+  try {
+    const response = await fetch('/api/forum/categories');
+    if (!response.ok) throw new Error('categories_unavailable');
+    const data = await response.json();
+    categories = data.categories || [];
+    const category = categories.find((item) => item.slug === slug);
+    if (!category) throw new Error('category_not_found');
+    $('#category-title').textContent = category.name;
+    $('#category-breadcrumb').textContent = category.name;
+    $('#category-description').textContent = category.description || '';
+    $('#category-stats').innerHTML = `<span>${Number(category.topic_count || 0)} موضوع</span><span>${Number(category.reply_count || 0)} مشاركة</span>`;
+    document.title = category.name + ' | منتديات LEONIDA';
+    await loadTopics();
+  } catch {
+    $('#category-state').textContent = 'تعذر العثور على هذا القسم أو تحميل بياناته. < العودة إلى فهرس المنتديات.';
+  }
+}
+async function loadTopics() {
+  $('#category-state').hidden = false;
+  $('#category-state').textContent = 'جارٍ تحميل المواضيع...';
+  const searchParams = new URLSearchParams({ category: slug, sort, page: String(page), limit: '20' });
+  if (query) searchParams.set('q', query);
+  try {
+    const response = await fetch('/api/forum/topics?' + searchParams);
+    if (!response.ok) throw new Error('topics_unavailable');
+    const data = await response.json();
+    $('#category-topics').innerHTML = (data.topics || []).map(renderTopic).join('');
+    $('#category-state').hidden = Boolean(data.topics?.length);
+    if (!data.topics?.length) $('#category-state').textContent = 'لا توجد مواضيع مطابقة. كن أول من يبدأ النقاش.';
+    renderPagination(data.pagination);
+  } catch {
+    $('#category-state').hidden = false;
+    $('#category-state').textContent = 'تعذر تحميل المواضيع حالياً. حاول مرة أخرى.';
+  }
+}
+$('#category-search').addEventListener('input', (event) => {
+  query = event.target.value.trim();
+  page = 1;
+  loadTopics();
+});
+document.querySelectorAll('[data-sort]').forEach((button) => button.addEventListener('click', () => {
+  sort = button.dataset.sort; page = 1;
+  document.querySelectorAll('[data-sort]').forEach((item) => item.classList.toggle('active', item === button));
+  loadTopics();
+}));
+window.addEventListener('popstate', () => {
+  page = Math.max(1, Number.parseInt(new URLSearchParams(location.search).get('page') || '1', 10) || 1);
+  loadTopics();
+});
+if (!slug) $('#category-state').textContent = 'رابط القسم غير مكتمل. اختر قسماً من فهرس المنتديات.';
+else loadCategory();
