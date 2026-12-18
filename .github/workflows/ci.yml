@@ -22,6 +22,9 @@ jobs:
           test -s dist/index.html
           grep -q 'GTA VI COMMUNITY FORUM' dist/index.html
           grep -q 'topic-list' dist/index.html
+          grep -q 'category-board' dist/index.html
+          test -s dist/forum-topic.html
+          test -s functions/api/forum/topic.js
           test -s dist/guides.html
           test -s dist/discoveries.html
           test -s dist/assets
