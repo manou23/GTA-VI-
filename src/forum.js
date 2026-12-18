@@ -23,6 +23,7 @@ let activeCategory = 'all';
 let sortMode = 'latest';
 let userTopics = loadTopics();
 let publicTopics = [];
+let currentUser = null;
 let apiError = false;
 let requestVersion = 0;
 
@@ -235,6 +236,18 @@ form.addEventListener('submit', (event) => {
   const title = String(data.get('title') || '').trim();
   const body = String(data.get('body') || '').trim();
   if (!title || !body) return;
+  if (!currentUser) { alert('يلزم تسجيل الدخول لنشر موضوع. سيتم تحويلك إلى صفحة العضوية.'); location.href = '/account.html'; return; }
+  const submitButton = form.querySelector('[type=submit]');
+  submitButton.disabled = true;
+  try {
+    const response = await fetch('/api/forum/topics', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ title, body, category: String(data.get('category') || 'general') }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || 'تعذر نشر الموضوع.');
+    form.reset(); closeComposer(); setCategory('all'); search.value = ''; await loadPublicTopics();
+    document.querySelector('#feed').scrollIntoView({ behavior: 'smooth' });
+  } catch (error) { alert(error.message || 'تعذر نشر الموضوع.'); }
+  finally { submitButton.disabled = false; }
+  return;
 
   userTopics.unshift({
     id: `local-${crypto.randomUUID()}`,
@@ -277,6 +290,11 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && dialog.open) closeComposer();
 });
 
+async function loadCurrentUser() {
+  try { const response = await fetch('/api/auth/me', { credentials: 'same-origin' }); const data = await response.json(); currentUser = data.authenticated ? data.user : null; }
+  catch { currentUser = null; }
+}
 render();
 loadCategories();
 loadPublicTopics();
+loadCurrentUser();
