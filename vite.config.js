@@ -17,7 +17,8 @@ export default defineConfig({
         forumTopic: page('./forum-topic.html'),
         forumCategory: page('./forum-category.html'),
         account: page('./account.html'),
-        profile: page('./profile.html')
+        profile: page('./profile.html'),
+        notifications: page('./notifications.html')
       }
     }
   },
