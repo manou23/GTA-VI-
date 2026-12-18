@@ -83,7 +83,7 @@ function topicCard(topic) {
     <div class="topic-stats">
       <div><b>${Number(topic.replies || 0)}</b><small>ردود</small></div>
       <div><b>${Number(topic.views || 0).toLocaleString('en')}</b><small>مشاهدة</small></div>
-      <button class="topic-like topic-like-button" type="button" data-like-topic="${safe(topic.id)}" aria-label="إعجاب بالموضوع">♡ <span>${Number(topic.likes || 0)}</span></button>
+      ${topic.local ? `<div class="topic-like">♡ ${Number(topic.likes || 0)}</div>` : `<button class="topic-like topic-like-button" type="button" data-like-topic="${safe(topic.id)}" aria-label="إعجاب بالموضوع">♡ <span>${Number(topic.likes || 0)}</span></button>`}
     </div>
   </article>`;
 }
