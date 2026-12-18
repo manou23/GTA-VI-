@@ -11,7 +11,7 @@ async function load(){
   if(!response.ok)throw new Error('not_found');
   const data=await response.json(),t=data.topic;
   $('#topic-category-link').textContent=t.category_name;
-  $('#topic-category-link').href='/#feed';
+  $('#topic-category-link').href='/forum-category.html?slug='+encodeURIComponent(t.category);
   $('#detail-category').textContent=t.category_name+(t.is_pinned?' · موضوع مثبت':'');
   $('#detail-title').textContent=t.title;
   $('#detail-meta').textContent='بواسطة '+t.author_name+(t.authorIsDemo?' · حساب تجريبي':'')+' · '+time(t.created_at)+' · '+t.views+' مشاهدة · '+t.replies+' رد';
