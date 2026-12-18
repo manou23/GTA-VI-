@@ -1,28 +1,266 @@
 import './styles.css';
 import './forum.css';
-const categories={general:'ساحة اللاعبين',story:'القصة والشخصيات',world:'عالم ليونيدا',vehicles:'المركبات والتعديل',missions:'المهمات والتحديات',help:'المساعدة والأسئلة',media:'الصور والفيديو'};
-const seed=[
-{id:'seed-1',title:'ما أكثر منطقة متحمس لاستكشافها في ليونيدا؟',body:'فايس سيتي تبدو مذهلة، لكن المناطق الطبيعية والطرق البعيدة تشدني أكثر. أي منطقة تتوقعون أن تقضوا فيها وقتاً أطول؟',category:'world',author:'ViceCityKid',replies:24,views:1380,likes:42,time:'منذ 18 دقيقة',created:Date.now()-1080000,pinned:true},
-{id:'seed-2',title:'تحليل جديد: ما الذي نعرفه فعلاً عن جيسون ولوسيا؟',body:'دعونا نفصل بين ما ظهر رسمياً وما هو مجرد نظرية. أضيفوا المصدر مع كل معلومة حتى لا تختلط التوقعات بالتأكيدات.',category:'story',author:'LeonidaFiles',replies:17,views:962,likes:31,time:'منذ 42 دقيقة',created:Date.now()-2520000},
-{id:'seed-3',title:'شاركونا أفضل أفكار تخصيص السيارات التي تتمنون وجودها',body:'طلاء متعدد الطبقات، جنوط قابلة للتعديل، ارتفاع التعليق، تفاصيل المقصورة... ما الخيارات التي تعتبرونها أساسية؟',category:'vehicles',author:'Lowrider_305',replies:0,views:406,likes:12,time:'منذ ساعة',created:Date.now()-3600000},
-{id:'seed-4',title:'موضوع للمبتدئين: كيف نوثق اكتشافاً دون نشر معلومة مضللة؟',body:'اقترحوا طريقة موحدة لإضافة لقطة شاشة أو مقطع ومصدر وتحديد ما إذا كانت المعلومة مؤكدة أو مجرد ملاحظة.',category:'help',author:'MapMaker',replies:8,views:533,likes:19,time:'منذ ساعتين',created:Date.now()-7200000},
-{id:'seed-5',title:'هل تفضلون اللعب بهدوء واستكشاف العالم أم التركيز على المهمات؟',body:'أحب أن أترك القصة جانباً أحياناً وأقضي وقتاً في التجول ومشاهدة تفاصيل العالم. ما أسلوب لعبكم؟',category:'general',author:'PalmTree',replies:36,views:2104,likes:57,time:'منذ 3 ساعات',created:Date.now()-10800000},
-{id:'seed-6',title:'تحدي المجتمع: اجمعوا أفضل لقطات Vice City',body:'عندما تتوفر لقطات لعب موثوقة، نخصص هذا الموضوع لمشاركة الصور مع وصف المكان والوقت داخل اللعبة.',category:'media',author:'NeonLens',replies:0,views:288,likes:9,time:'منذ 5 ساعات',created:Date.now()-18000000}
-];
-const key='leonida-forum-local-topics-v1',list=document.querySelector('#topic-list'),search=document.querySelector('#topic-search'),empty=document.querySelector('#no-topics'),dialog=document.querySelector('#composer-dialog'),form=document.querySelector('#topic-form');
-let activeCategory='all',sortMode='latest',userTopics=loadTopics();
-function loadTopics(){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'):[]}catch{return[]}}
-function safe(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function topicCard(t){return '<article class="topic-card '+(t.pinned?'is-pinned':'')+'"><div class="topic-avatar avatar-'+safe(t.category)+'">'+safe((t.author||'L').slice(0,1).toUpperCase())+'</div><div class="topic-content"><div class="topic-meta"><span class="topic-category">'+safe(categories[t.category]||'ساحة اللاعبين')+'</span>'+(t.pinned?'<span class="pinned-label">موضوع مميز</span>':'')+(t.local?'<span class="local-label">محلي</span>':'')+'</div><h3>'+safe(t.title)+'</h3><p>'+safe(t.body)+'</p><div class="topic-bottom"><span class="topic-author">'+safe(t.author||'عضو جديد')+'</span><span class="topic-dot">·</span><span>'+safe(t.time||'الآن')+'</span></div></div><div class="topic-stats"><div><b>'+Number(t.replies||0)+'</b><small>ردود</small></div><div><b>'+Number(t.views||0).toLocaleString('en')+'</b><small>مشاهدة</small></div><div class="topic-like">♡ '+Number(t.likes||0)+'</div></div></article>'}
-function render(){const q=search.value.trim().toLocaleLowerCase('ar');let rows=[...userTopics,...seed].filter(t=>(activeCategory==='all'||t.category===activeCategory)&&(!q||[t.title,t.body,t.author,categories[t.category]].join(' ').toLocaleLowerCase('ar').includes(q)));if(sortMode==='popular')rows.sort((a,b)=>(b.likes+b.replies*2)-(a.likes+a.replies*2));else if(sortMode==='unanswered')rows=rows.filter(t=>!t.replies).sort((a,b)=>b.created-a.created);else rows.sort((a,b)=>b.created-a.created);list.innerHTML=rows.map(topicCard).join('');empty.hidden=rows.length>0;document.querySelector('#active-filter').hidden=activeCategory==='all';document.querySelector('#filter-name').textContent=categories[activeCategory]||''}
-function setCategory(category){activeCategory=category;document.querySelectorAll('[data-category]').forEach(a=>a.classList.toggle('active',a.dataset.category===category));render()}
-document.querySelectorAll('.side-link[data-category]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setCategory(a.dataset.category);document.querySelector('#feed').scrollIntoView({behavior:'smooth'})}));
-document.querySelectorAll('.feed-tab').forEach(b=>b.addEventListener('click',()=>{sortMode=b.dataset.sort;document.querySelectorAll('.feed-tab').forEach(x=>x.classList.toggle('active',x===b));render()}));
-search.addEventListener('input',render);document.querySelector('#clear-filter').addEventListener('click',()=>setCategory('all'));document.querySelector('#empty-compose').addEventListener('click',openComposer);
-function openComposer(){dialog.showModal?.()}
-document.querySelectorAll('#open-composer,#open-composer-2').forEach(b=>b.addEventListener('click',openComposer));
-function closeComposer(){dialog.close?.()}
-document.querySelector('#close-composer').addEventListener('click',closeComposer);document.querySelector('#cancel-composer').addEventListener('click',closeComposer);dialog.addEventListener('click',e=>{if(e.target===dialog)closeComposer()});
-form.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(form),title=String(d.get('title')||'').trim(),body=String(d.get('body')||'').trim();if(!title||!body)return;userTopics.unshift({id:'local-'+Date.now(),title,body,category:String(d.get('category')||'general'),author:'أنت',replies:0,views:0,likes:0,time:'الآن',created:Date.now(),local:true});try{localStorage.setItem(key,JSON.stringify(userTopics))}catch{alert('تعذر الحفظ في مساحة التخزين المحلية.');return}form.reset();closeComposer();setCategory('all');search.value='';sortMode='latest';document.querySelectorAll('.feed-tab').forEach(x=>x.classList.toggle('active',x.dataset.sort==='latest'));render();document.querySelector('#feed').scrollIntoView({behavior:'smooth'})});
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();search.focus()}if(e.key==='Escape'&&dialog.open)closeComposer()});
+
+const categories = {
+  general: 'ساحة اللاعبين',
+  story: 'القصة والشخصيات',
+  world: 'عالم ليونيدا',
+  vehicles: 'المركبات والتعديل',
+  missions: 'المهمات والتحديات',
+  help: 'المساعدة والأسئلة',
+  media: 'الصور والفيديو'
+};
+
+const storageKey = 'leonida-forum-local-topics-v1';
+const list = document.querySelector('#topic-list');
+const search = document.querySelector('#topic-search');
+const empty = document.querySelector('#no-topics');
+const statusNote = document.querySelector('#feed-status');
+const dialog = document.querySelector('#composer-dialog');
+const form = document.querySelector('#topic-form');
+
+let activeCategory = 'all';
+let sortMode = 'latest';
+let userTopics = loadTopics();
+let publicTopics = [];
+let apiError = false;
+let requestVersion = 0;
+
+function loadTopics() {
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    return Array.isArray(value)
+      ? value.filter((topic) => topic && typeof topic.id === 'string' && typeof topic.title === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function safe(value = '') {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function relativeTime(timestamp) {
+  if (!timestamp) return 'وقت غير محدد';
+  const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+  if (minutes < 1) return 'الآن';
+  if (minutes < 60) return `منذ ${minutes} دقيقة`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `منذ ${hours} ساعة`;
+  const days = Math.floor(hours / 24);
+  return `منذ ${days} يوم`;
+}
+
+function topicCard(topic) {
+  const author = topic.author || 'عضو';
+  const category = categories[topic.category] || 'ساحة اللاعبين';
+  return `<article class="topic-card ${topic.pinned ? 'is-pinned' : ''}">
+    <div class="topic-avatar avatar-${safe(topic.category)}">${safe(author.slice(0, 1).toUpperCase())}</div>
+    <div class="topic-content">
+      <div class="topic-meta">
+        <span class="topic-category">${safe(category)}</span>
+        ${topic.pinned ? '<span class="pinned-label">موضوع مثبت</span>' : ''}
+        ${topic.local ? '<span class="local-label">محلي على جهازك</span>' : ''}
+      </div>
+      <h3>${safe(topic.title)}</h3>
+      <p>${safe(topic.body)}</p>
+      <div class="topic-bottom">
+        <span class="topic-author">${safe(author)}</span>
+        <span class="topic-dot">·</span>
+        <span>${safe(topic.local ? 'محفوظ محلياً' : relativeTime(topic.created))}</span>
+      </div>
+    </div>
+    <div class="topic-stats">
+      <div><b>${Number(topic.replies || 0)}</b><small>ردود</small></div>
+      <div><b>${Number(topic.views || 0).toLocaleString('en')}</b><small>مشاهدة</small></div>
+      <div class="topic-like">♡ ${Number(topic.likes || 0)}</div>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const query = search.value.trim().toLocaleLowerCase('ar');
+  let rows = [...userTopics, ...publicTopics].filter((topic) =>
+    (activeCategory === 'all' || topic.category === activeCategory) &&
+    (!query || [topic.title, topic.body, topic.author, categories[topic.category]]
+      .join(' ').toLocaleLowerCase('ar').includes(query))
+  );
+
+  if (sortMode === 'popular') {
+    rows.sort((a, b) => (b.likes + b.replies * 2) - (a.likes + a.replies * 2));
+  } else if (sortMode === 'unanswered') {
+    rows = rows.filter((topic) => !topic.replies).sort((a, b) => b.created - a.created);
+  } else {
+    rows.sort((a, b) => b.created - a.created);
+  }
+
+  list.innerHTML = rows.map(topicCard).join('');
+  empty.hidden = rows.length > 0;
+  document.querySelector('#active-filter').hidden = activeCategory === 'all';
+  document.querySelector('#filter-name').textContent = categories[activeCategory] || '';
+
+  if (apiError) {
+    statusNote.textContent = 'تعذر الاتصال بقاعدة بيانات المنتدى. تُعرض فقط المواضيع المحلية المحفوظة على هذا الجهاز.';
+    statusNote.hidden = false;
+  } else if (userTopics.length > 0) {
+    statusNote.textContent = 'المواضيع الموسومة «محلي» محفوظة على جهازك فقط ولا يراها بقية الأعضاء.';
+    statusNote.hidden = false;
+  } else {
+    statusNote.hidden = true;
+  }
+}
+
+async function loadCategories() {
+  try {
+    const response = await fetch('/api/forum/categories', { headers: { accept: 'application/json' } });
+    if (!response.ok) return;
+    const data = await response.json();
+    for (const category of data.categories || []) {
+      if (category.slug && category.name) categories[category.slug] = category.name;
+    }
+    render();
+  } catch {
+    // Category labels in the static shell remain available offline.
+  }
+}
+
+async function loadPublicTopics() {
+  const version = ++requestVersion;
+  const params = new URLSearchParams({
+    category: activeCategory,
+    sort: sortMode,
+    limit: '50'
+  });
+
+  try {
+    const response = await fetch(`/api/forum/topics?${params}`, {
+      headers: { accept: 'application/json' }
+    });
+    if (!response.ok) throw new Error('forum_api_unavailable');
+    const data = await response.json();
+    if (version !== requestVersion) return;
+
+    publicTopics = (data.topics || []).map((topic) => ({
+      ...topic,
+      created: Number(topic.created) || 0,
+      replies: Number(topic.replies) || 0,
+      views: Number(topic.views) || 0,
+      likes: Number(topic.likes) || 0,
+      local: false
+    }));
+    apiError = false;
+    render();
+  } catch {
+    if (version !== requestVersion) return;
+    publicTopics = [];
+    apiError = true;
+    render();
+  }
+}
+
+function setCategory(category) {
+  activeCategory = category;
+  document.querySelectorAll('[data-category]').forEach((link) => {
+    link.classList.toggle('active', link.dataset.category === category);
+  });
+  render();
+  loadPublicTopics();
+}
+
+document.querySelectorAll('.side-link[data-category]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    setCategory(link.dataset.category);
+    document.querySelector('#feed').scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+document.querySelectorAll('.feed-tab').forEach((button) => {
+  button.addEventListener('click', () => {
+    sortMode = button.dataset.sort;
+    document.querySelectorAll('.feed-tab').forEach((tab) => tab.classList.toggle('active', tab === button));
+    render();
+    loadPublicTopics();
+  });
+});
+
+search.addEventListener('input', render);
+document.querySelector('#clear-filter').addEventListener('click', () => setCategory('all'));
+document.querySelector('#empty-compose').addEventListener('click', openComposer);
+
+function openComposer() {
+  dialog.showModal?.();
+}
+
+document.querySelectorAll('#open-composer, #open-composer-2').forEach((button) => {
+  button.addEventListener('click', openComposer);
+});
+
+function closeComposer() {
+  dialog.close?.();
+}
+
+document.querySelector('#close-composer').addEventListener('click', closeComposer);
+document.querySelector('#cancel-composer').addEventListener('click', closeComposer);
+dialog.addEventListener('click', (event) => {
+  if (event.target === dialog) closeComposer();
+});
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const data = new FormData(form);
+  const title = String(data.get('title') || '').trim();
+  const body = String(data.get('body') || '').trim();
+  if (!title || !body) return;
+
+  userTopics.unshift({
+    id: `local-${crypto.randomUUID()}`,
+    title,
+    body,
+    category: String(data.get('category') || 'general'),
+    author: 'أنت',
+    replies: 0,
+    views: 0,
+    likes: 0,
+    created: Date.now(),
+    local: true
+  });
+
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(userTopics));
+  } catch {
+    alert('تعذر الحفظ في مساحة التخزين المحلية.');
+    return;
+  }
+
+  form.reset();
+  closeComposer();
+  setCategory('all');
+  search.value = '';
+  sortMode = 'latest';
+  document.querySelectorAll('.feed-tab').forEach((tab) => {
+    tab.classList.toggle('active', tab.dataset.sort === 'latest');
+  });
+  render();
+  loadPublicTopics();
+  document.querySelector('#feed').scrollIntoView({ behavior: 'smooth' });
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+    event.preventDefault();
+    search.focus();
+  }
+  if (event.key === 'Escape' && dialog.open) closeComposer();
+});
+
 render();
+loadCategories();
+loadPublicTopics();
