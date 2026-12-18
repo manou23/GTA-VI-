@@ -30,8 +30,8 @@ export async function onRequestGet({ request, env }) {
       INNER JOIN forum_categories c ON c.id = t.category_id
       INNER JOIN users u ON u.id = t.user_id
       WHERE t.status = 'published' AND c.is_active = 1 AND u.status = 'active'
-        AND (? IS NULL OR c.slug = ?) ${unansweredClause} ${searchClause}
-    `).bind(...[categorySlug, categorySlug, ...(query ? [query, query] : [])]).first();
+        AND (? IS NULL OR c.slug = ? OR c.parent_id = (SELECT id FROM forum_categories WHERE slug = ?)) ${unansweredClause} ${searchClause}
+    `).bind(...[categorySlug, categorySlug, categorySlug, ...(query ? [query, query] : [])]).first();
     const result = await env.COMMUNITY_DB.prepare(`
       SELECT t.id, t.title, t.body, c.slug AS category,
         u.username AS author, u.display_name AS author_name,
@@ -45,9 +45,9 @@ export async function onRequestGet({ request, env }) {
       INNER JOIN users u ON u.id = t.user_id
       LEFT JOIN forum_demo_members dm ON dm.user_id = u.id
       WHERE t.status = 'published' AND c.is_active = 1 AND u.status = 'active'
-        AND (? IS NULL OR c.slug = ?) ${unansweredClause} ${searchClause}
+        AND (? IS NULL OR c.slug = ? OR c.parent_id = (SELECT id FROM forum_categories WHERE slug = ?)) ${unansweredClause} ${searchClause}
       ORDER BY ${sortOptions[sort]} LIMIT ? OFFSET ?
-    `).bind(...[categorySlug, categorySlug, ...(query ? [query, query] : []), limit, offset]).all();
+    `).bind(...[categorySlug, categorySlug, categorySlug, ...(query ? [query, query] : []), limit, offset]).all();
     const rows = result.results || [];
     const ids = rows.map((row) => row.id);
     let replyRows = [];
