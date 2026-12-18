@@ -31,6 +31,21 @@ INSERT OR IGNORE INTO forum_categories (slug,name_ar,description_ar,sort_order,p
 INSERT OR IGNORE INTO forum_categories (slug,name_ar,description_ar,sort_order,parent_id)
  SELECT 'video-clips','مقاطع الفيديو','مقاطع اللعب واللحظات المميزة',72,id FROM forum_categories WHERE slug='media';
 
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='general-chat') WHERE id='demo-topic-01' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='community-news') WHERE id='demo-topic-02' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='story-theories') WHERE id='demo-topic-03' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='characters') WHERE id='demo-topic-04' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='map-locations') WHERE id='demo-topic-05' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='secrets-discoveries') WHERE id='demo-topic-06' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='vehicle-showcase') WHERE id='demo-topic-07' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='vehicle-customization') WHERE id='demo-topic-08' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='story-missions') WHERE id='demo-topic-09' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='challenges-activities') WHERE id='demo-topic-10' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='beginner-help') WHERE id='demo-topic-11' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='technical-support') WHERE id='demo-topic-12' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='screenshots-gallery') WHERE id='demo-topic-13' AND user_id LIKE 'demo-user-%';
+UPDATE forum_topics SET category_id=(SELECT id FROM forum_categories WHERE slug='video-clips') WHERE id='demo-topic-14' AND user_id LIKE 'demo-user-%';
+
 CREATE INDEX IF NOT EXISTS idx_forum_categories_parent_sort ON forum_categories(parent_id,sort_order);
 CREATE TABLE IF NOT EXISTS forum_auth_rate_limits (
   key_hash TEXT PRIMARY KEY,
