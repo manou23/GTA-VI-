@@ -73,7 +73,7 @@ function topicCard(topic) {
       <h3><a class="topic-title-link" href="/forum-topic.html?id=${encodeURIComponent(topic.id)}">${safe(topic.title)}</a></h3>
       <p>${safe(topic.body)}</p>
       <div class="topic-bottom">
-        <span class="topic-author">${safe(author)}</span>
+        <a class="topic-author" href="/profile.html?username=${encodeURIComponent(topic.authorUsername || '')}">${safe(author)}</a>
         ${topic.authorIsDemo ? '<span class="demo-member-label">حساب تجريبي</span>' : ''}
         <span class="topic-dot">·</span>
         <span>${safe(topic.local ? 'محفوظ محلياً' : relativeTime(topic.created))}</span>
