@@ -69,7 +69,7 @@ function topicCard(topic) {
         ${topic.pinned ? '<span class="pinned-label">موضوع مثبت</span>' : ''}
         ${topic.local ? '<span class="local-label">محلي على جهازك</span>' : ''}
       </div>
-      <h3>${safe(topic.title)}</h3>
+      <h3><a class="topic-title-link" href="/forum-topic.html?id=${encodeURIComponent(topic.id)}">${safe(topic.title)}</a></h3>
       <p>${safe(topic.body)}</p>
       <div class="topic-bottom">
         <span class="topic-author">${safe(author)}</span>
@@ -124,9 +124,24 @@ async function loadCategories() {
     const response = await fetch('/api/forum/categories', { headers: { accept: 'application/json' } });
     if (!response.ok) return;
     const data = await response.json();
-    for (const category of data.categories || []) {
+    const rows = data.categories || [];
+    for (const category of rows) {
       if (category.slug && category.name) categories[category.slug] = category.name;
     }
+    const board = document.querySelector('#category-board');
+    if (board) board.innerHTML = rows.map((category) => `
+      <article class="board-row">
+        <div class="board-symbol">${safe((category.name || 'م').slice(0,1))}</div>
+        <div class="board-name"><a href="#feed" data-board-category="${safe(category.slug)}">${safe(category.name)}</a><p>${safe(category.description || '')}</p></div>
+        <div class="board-count"><b>${Number(category.topic_count || 0)}</b><small>موضوع</small></div>
+        <div class="board-count"><b>${Number(category.reply_count || 0)}</b><small>مشاركة</small></div>
+        <div class="board-latest">${category.latest_topic_id ? `<a href="/forum-topic.html?id=${encodeURIComponent(category.latest_topic_id)}">${safe(category.latest_topic_title || 'آخر موضوع')}</a><small>${safe(category.latest_author || '')}</small>` : '<span>لا توجد مواضيع بعد</span>'}</div>
+      </article>`).join('');
+    board?.querySelectorAll('[data-board-category]').forEach((link) => link.addEventListener('click', (event) => {
+      event.preventDefault();
+      setCategory(link.dataset.boardCategory);
+      document.querySelector('#feed').scrollIntoView({ behavior: 'smooth' });
+    }));
     render();
   } catch {
     // Category labels in the static shell remain available offline.
