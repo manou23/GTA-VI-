@@ -15,7 +15,7 @@ function renderTopic(topic) {
     <div class="topic-avatar">${safe((topic.author || 'ع').slice(0,1))}</div>
     <div class="topic-content"><div class="topic-meta"><span class="topic-category">${safe(categories.find((item) => item.slug === topic.category)?.name || '')}</span>${topic.pinned ? '<span class="pinned-label">موضوع مثبت</span>' : ''}</div>
     <h3><a class="topic-title-link" href="/forum-topic.html?id=${encodeURIComponent(topic.id)}">${safe(topic.title)}</a></h3>
-    <p>${safe(topic.body)}</p><div class="topic-bottom"><span class="topic-author">${safe(topic.author)}</span>${topic.authorIsDemo ? '<span class="demo-member-label">حساب تجريبي</span>' : ''}<span>·</span><span>${safe(topic.time || '')}</span></div></div>
+    <p>${safe(topic.body)}</p><div class="topic-bottom"><a class="topic-author" href="/profile.html?username=${encodeURIComponent(topic.authorUsername || '')}">${safe(topic.author)}</a>${topic.authorIsDemo ? '<span class="demo-member-label">حساب تجريبي</span>' : ''}<span>·</span><span>${safe(topic.time || '')}</span></div></div>
     <div class="topic-stats"><div><b>${topic.replies}</b><small>ردود</small></div><div><b>${topic.views}</b><small>مشاهدة</small></div><div class="topic-like">♡ ${topic.likes}</div></div></article>`;
 }
 function renderPagination(meta) {
