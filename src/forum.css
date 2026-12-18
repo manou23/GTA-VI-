@@ -163,3 +163,5 @@ body.forum-body{background:linear-gradient(180deg,#142329 0,#101a1e 250px,#0f181
 @media(max-width:800px){.account-panel{grid-template-columns:1fr;gap:25px;margin-top:25px;padding:20px}.account-form-panel{padding:16px}}
 
 .reply-form{margin-top:18px;padding:18px;border:1px solid #ffffff1c;background:#172229;display:grid;gap:12px}.reply-form>b{font-size:13px}.reply-form textarea{width:100%;resize:vertical;min-height:120px;padding:12px;border:1px solid #435159;background:#0d151a;color:#f4f4ef;font:12px/2 'IBM Plex Sans Arabic',sans-serif}.reply-form .hero-primary{justify-self:start}.reply-form-status{min-height:18px;color:var(--neon);font-size:11px;margin:0}.post-foot button{margin-right:12px;border:1px solid #ffffff22;background:#ffffff08;color:var(--neon);padding:4px 9px;font:10px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}.post-foot button:hover{border-color:var(--pink);color:#fff}#quote-preview{padding:8px 11px;border-right:2px solid var(--gold);background:#ffffff08;color:#b7c4c4;font-size:10px}
+
+.account-form[hidden],.reply-form[hidden],#account-session[hidden],#account-forms[hidden]{display:none!important}
