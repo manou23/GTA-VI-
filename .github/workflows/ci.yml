@@ -20,7 +20,7 @@ jobs:
       - name: Verify production pages and community backend scaffold
         run: |
           test -s dist/index.html
-          grep -q 'COMMUNITY NETWORK' dist/index.html
+          grep -q 'GTA VI COMMUNITY FORUM' dist/index.html
           grep -q 'topic-list' dist/index.html
           test -s dist/guides.html
           test -s dist/discoveries.html
