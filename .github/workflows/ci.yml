@@ -26,8 +26,8 @@ jobs:
           test -s dist/forum-topic.html
           test -s dist/forum-category.html
           test -s dist/account.html
-          test -s dist/forum-category.html
           test -s functions/api/forum/topic.js
+          test -s functions/api/forum/replies.js
           test -s functions/api/auth/register.js
           test -s functions/api/auth/login.js
           test -s functions/api/auth/me.js
