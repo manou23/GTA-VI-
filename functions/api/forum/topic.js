@@ -5,7 +5,8 @@ export async function onRequestGet({request,env}){
  if(!id||id.length>100)return json({error:'topic_id_required'},400);
  try{
   const topic=await env.COMMUNITY_DB.prepare(`
-   SELECT t.id,t.title,t.body,t.created_at,t.last_activity_at,t.views_count,t.is_pinned,\n    (SELECT COUNT(*) FROM forum_replies rc WHERE rc.topic_id=t.id AND rc.status='published') AS reply_count,
+   SELECT t.id,t.title,t.body,t.created_at,t.last_activity_at,t.views_count,t.is_pinned,
+    (SELECT COUNT(*) FROM forum_replies rc WHERE rc.topic_id=t.id AND rc.status='published') AS reply_count,
     c.slug AS category,c.name_ar AS category_name,u.username AS author_username,
     COALESCE(u.display_name,u.username) AS author_name,
     CASE WHEN dm.user_id IS NULL THEN 0 ELSE 1 END AS author_is_demo
