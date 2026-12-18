@@ -1,0 +1,47 @@
+import './styles.css';
+import './forum.css';
+const $ = (selector) => document.querySelector(selector);
+const message = $('#account-message');
+const showMessage = (text, error = false) => { message.textContent = text; message.classList.toggle('error', error); };
+function setMode(mode) {
+  $('#login-form').hidden = mode !== 'login';
+  $('#register-form').hidden = mode !== 'register';
+  document.querySelectorAll('[data-mode]').forEach((button) => button.classList.toggle('active', button.dataset.mode === mode));
+  showMessage('');
+}
+document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => setMode(button.dataset.mode)));
+async function request(url, options = {}) {
+  const response = await fetch(url, { credentials: 'same-origin', ...options, headers: { accept: 'application/json', ...(options.headers || {}) } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || (data.error === 'rate_limited' ? 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.' : 'تعذر إكمال الطلب. تحقق من البيانات وحاول مجدداً.'));
+  return data;
+}
+async function refreshSession() {
+  try {
+    const data = await request('/api/auth/me');
+    if (!data.authenticated) return;
+    $('#account-forms').hidden = true;
+    $('#account-session').hidden = false;
+    $('#account-name').textContent = data.user.display_name;
+    $('#account-username').textContent = '@' + data.user.username + ' · ' + data.user.role;
+  } catch { /* The public login form remains available when no session exists. */ }
+}
+$('#login-form').addEventListener('submit', async (event) => {
+  event.preventDefault(); const button = event.submitter; button.disabled = true; showMessage('جارٍ التحقق من بيانات الدخول...');
+  const data = Object.fromEntries(new FormData(event.currentTarget));
+  try { await request('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }); showMessage('تم تسجيل الدخول.'); await refreshSession(); }
+  catch (error) { showMessage(error.message, true); }
+  finally { button.disabled = false; }
+});
+$('#register-form').addEventListener('submit', async (event) => {
+  event.preventDefault(); const button = event.submitter; button.disabled = true; showMessage('جارٍ إنشاء حسابك...');
+  const data = Object.fromEntries(new FormData(event.currentTarget));
+  try { await request('/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }); showMessage('تم إنشاء الحساب وتسجيل الدخول.'); await refreshSession(); }
+  catch (error) { showMessage(error.message, true); }
+  finally { button.disabled = false; }
+});
+$('#logout-button').addEventListener('click', async () => {
+  try { await request('/api/auth/logout', { method: 'POST' }); $('#account-session').hidden = true; $('#account-forms').hidden = false; setMode('login'); showMessage('تم تسجيل الخروج.'); }
+  catch (error) { showMessage(error.message, true); }
+});
+refreshSession();
