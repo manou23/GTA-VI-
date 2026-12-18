@@ -236,6 +236,7 @@ form.addEventListener('submit', async (event) => {
   const title = String(data.get('title') || '').trim();
   const body = String(data.get('body') || '').trim();
   if (!title || !body) return;
+  if (!currentUser) await loadCurrentUser();
   if (!currentUser) {
     alert('يلزم تسجيل الدخول لنشر موضوع. سيتم تحويلك إلى صفحة العضوية.');
     location.href = '/account.html';
