@@ -17,7 +17,7 @@ jobs:
       - run: npm install
       - run: npm run check
       - run: npm run build
-      - name: Verify every production page
+      - name: Verify production pages and community backend scaffold
         run: |
           test -s dist/index.html
           grep -q 'COMMUNITY NETWORK' dist/index.html
@@ -25,3 +25,7 @@ jobs:
           test -s dist/guides.html
           test -s dist/discoveries.html
           test -s dist/assets
+          test -s functions/api/health.js
+          grep -q 'CREATE TABLE IF NOT EXISTS users' migrations/0001_leonida_forum.sql
+          grep -q 'CREATE TABLE IF NOT EXISTS moderation_actions' migrations/0001_leonida_forum.sql
+          grep -q 'LEONIDA_DB' docs/COMMUNITY_BACKEND.md
