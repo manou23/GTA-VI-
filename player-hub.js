@@ -12,7 +12,7 @@ for(let i=0;i<localStorage.length;i++){
  if(meta&&typeof meta==='object'&&!Array.isArray(meta)){for(const [item,record] of Object.entries(meta)){if(record&&record.completed===true)completed.add(item);else if(record&&record.completed===false)completed.delete(item)}}
  const total=Object.keys(meta&&typeof meta==='object'&&!Array.isArray(meta)?meta:{}).length;
  const label=destinations[page]||[page.replace(/[-_]/g,' '),'completion.html'];
- allProgress.push({page,label:label[0],href:label[1],completed:completed.size,total:Math.max(total,completed.size)});
+ allProgress.push({page,label:label[0],href:label[1],completed:completed.size,total});
 }
 allProgress.sort((a,b)=>a.label.localeCompare(b.label,'ar'));
 const validItems=value=>Array.isArray(value)?value.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&typeof x.name==='string'):[];
@@ -22,7 +22,7 @@ const put=(id,value)=>{const node=document.getElementById(id);if(node)node.textC
 put('hub-completed',completed);put('hub-lists',allProgress.length);put('hub-garage',builds.length);put('hub-style',looks.length);
 put('hub-progress-detail',known?'من '+known+' علامة مسجلة':'لا توجد عناصر محددة بعد');put('hub-percent',percent+'%');
 const bar=document.getElementById('hub-bar');if(bar)bar.style.width=percent+'%';
-put('hub-progress-note',known?'أكملت '+completed+' من '+known+' علامة تقدم محلية. هذه نسبة من العناصر التي سجلتها فقط، وليست نسبة إكمال اللعبة.':'لا توجد بيانات تقدم محفوظة بعد. افتح أحد الأدلة وابدأ بتحديد ما أنجزته.');
+put('hub-progress-note',known?'أكملت '+completed+' من '+known+' علامة تقدم محلية. هذه نسبة من العناصر التي سجلتها فقط، وليست نسبة إكمال اللعبة.':completed?'لديك '+completed+' علامات محفوظة من سجل قديم؛ لا نعرض نسبة مئوية لأن إجمالي عناصر القائمة غير معروف.':'لا توجد بيانات تقدم محفوظة بعد. افتح أحد الأدلة وابدأ بتحديد ما أنجزته.');
 put('garage-recent',builds.length?builds.length+' تصميم محفوظ':'لا توجد تصاميم محفوظة بعد');put('style-recent',looks.length?looks.length+' إطلالة محفوظة':'لا توجد إطلالات محفوظة بعد');
 const ledger=document.getElementById('hub-ledger');
 if(ledger){
@@ -31,7 +31,7 @@ if(ledger){
  for(const item of allProgress){
   const row=document.createElement('a');row.className='hub-ledger-row';row.href=item.href;
   const name=document.createElement('b');name.textContent=item.label;
-  const detail=document.createElement('small');detail.textContent=item.completed+' مكتمل'+(item.total?' · '+item.total+' علامة':' · عناصر قديمة');
+  const detail=document.createElement('small');detail.textContent=item.completed+' مكتمل'+(item.total?' · '+item.total+' علامة':' · الإجمالي غير معروف');
   const meter=document.createElement('span');meter.className='hub-ledger-meter';
   const fill=document.createElement('i');fill.style.width=(item.total?Math.min(100,Math.round(item.completed/item.total*100)):0)+'%';meter.append(fill);
   const arrow=document.createElement('span');arrow.textContent='فتح القائمة ↗';row.append(name,detail,meter,arrow);ledger.append(row);
