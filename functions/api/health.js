@@ -8,17 +8,17 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 
 export async function onRequestGet({ env }) {
-  if (!env.LEONIDA_DB) {
+  if (!env.COMMUNITY_DB) {
     return json({
       ok: false,
       service: 'leonida-community-api',
       database: 'not_configured',
-      message: 'The forum database binding has not been connected yet.'
+      message: 'The existing community database binding is unavailable in this environment.'
     }, 503);
   }
 
   try {
-    await env.LEONIDA_DB.prepare('SELECT 1 AS ready').first();
+    await env.COMMUNITY_DB.prepare('SELECT 1 AS ready').first();
     return json({
       ok: true,
       service: 'leonida-community-api',
