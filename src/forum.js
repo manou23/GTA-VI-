@@ -132,16 +132,11 @@ async function loadCategories() {
     if (board) board.innerHTML = rows.map((category) => `
       <article class="board-row">
         <div class="board-symbol">${safe((category.name || 'م').slice(0,1))}</div>
-        <div class="board-name"><a href="#feed" data-board-category="${safe(category.slug)}">${safe(category.name)}</a><p>${safe(category.description || '')}</p></div>
+        <div class="board-name"><a href="/forum-category.html?slug=${encodeURIComponent(category.slug)}">${safe(category.name)}</a><p>${safe(category.description || '')}</p></div>
         <div class="board-count"><b>${Number(category.topic_count || 0)}</b><small>موضوع</small></div>
         <div class="board-count"><b>${Number(category.reply_count || 0)}</b><small>مشاركة</small></div>
         <div class="board-latest">${category.latest_topic_id ? `<a href="/forum-topic.html?id=${encodeURIComponent(category.latest_topic_id)}">${safe(category.latest_topic_title || 'آخر موضوع')}</a><small>${safe(category.latest_author || '')}</small>` : '<span>لا توجد مواضيع بعد</span>'}</div>
       </article>`).join('');
-    board?.querySelectorAll('[data-board-category]').forEach((link) => link.addEventListener('click', (event) => {
-      event.preventDefault();
-      setCategory(link.dataset.boardCategory);
-      document.querySelector('#feed').scrollIntoView({ behavior: 'smooth' });
-    }));
     render();
   } catch {
     // Category labels in the static shell remain available offline.
