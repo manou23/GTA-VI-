@@ -14,6 +14,7 @@
 - The eight demo members and their 14 topics / 28 replies remain explicitly labelled as synthetic preview content.
 - Public member profile pages show public profile fields, member role, join date, contribution counts, and recent topics; private account data is never returned. Members can edit their display name, platform, and short bio from the account dashboard.
 - Authenticated topic/reply reactions toggle safely per member. Notifications are generated for replies and likes, and a private notification inbox supports marking all as read.
+- Members can report topics and replies. Role-protected moderation APIs and an admin dashboard support report review, hide/restore/lock/pin/remove actions, user suspension, and an audit trail.
 - Authenticated members can publish public topics and replies. Replying to another member creates a notification, and the UI supports quoting existing replies.
 - Topic creation and replies are protected by same-origin checks, authenticated sessions, payload limits, prepared statements, and D1-backed per-member throttles.
 - Private messages, moderator queues/actions, member suspensions, reputation rules, and an administrator dashboard are not yet exposed in the UI/API.
