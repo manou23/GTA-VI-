@@ -1,5 +1,7 @@
 import { json, requireSameOrigin, verifyPassword, issueSession, rateLimit, sessionCookie } from '../../_lib/auth.js';
 
+const DUMMY_HASH = 'pbkdf2-sha256$600000$bGVvbmlkYS1hdXRoLWR1bW15$2X_6wcFyVYqzpuvzTG8IgZOtmP4BNL2jY6vbcNsagVg';
+
 export async function onRequestPost({ request, env }) {
   if (!env.COMMUNITY_DB) return json({ error: 'service_unavailable' }, 503);
   if (!requireSameOrigin(request)) return json({ error: 'origin_rejected' }, 403);
@@ -18,7 +20,8 @@ export async function onRequestPost({ request, env }) {
       FROM users u LEFT JOIN forum_demo_members d ON d.user_id=u.id
       WHERE u.username=? AND d.user_id IS NULL LIMIT 1
     `).bind(username).first();
-    const valid = user && user.status === 'active' ? await verifyPassword(password, user.password_hash) : false;
+    const validHash = await verifyPassword(password, user?.password_hash || DUMMY_HASH);
+    const valid = Boolean(user && user.status === 'active' && validHash);
     if (!valid) return json({ error: 'invalid_credentials', message: 'اسم المستخدم أو كلمة المرور غير صحيحة.' }, 401);
     const token = await issueSession(env, user.id, request);
     const role = await env.COMMUNITY_DB.prepare("SELECT role FROM forum_member_roles WHERE user_id=?").bind(user.id).first();
