@@ -13,7 +13,7 @@ async function load(){
   $('#notifications-state').hidden=rows.length>0;
   $('#notifications-state').textContent='لا توجد إشعارات حتى الآن.';
   $('#mark-read').hidden=!data.unread;
-  $('#notifications-list').innerHTML=rows.map(n=>`<article class="notification-item ${n.is_read?'is-read':'is-unread'}"><div class="notification-mark">${n.kind==='like'?'♡':n.kind==='reply'?'↩':'•'}</div><div><b>${safe(labels[n.kind]||'تحديث في المنتدى')}</b><p>${safe(n.actor_name)} ${n.kind==='reply'?'رد على موضوعك':n.kind==='like'?'أعجب بمشاركتك':'أرسل إليك تحديثاً'}: <a href="/forum-topic.html?id=${encodeURIComponent(n.topic_id||'')}">${safe(n.topic_title||'عرض النقاش')}</a></p><small>${safe(new Intl.DateTimeFormat('ar',{dateStyle:'medium',timeStyle:'short'}).format(new Date(n.created_at)))}</small></div></article>`).join('');
+  $('#notifications-list').innerHTML=rows.map(n=>`<article class="notification-item ${n.is_read?'is-read':'is-unread'}"><div class="notification-mark">${n.kind==='like'?'♡':n.kind==='reply'?'↩':'•'}</div><div><b>${safe(labels[n.kind]||'تحديث في المنتدى')}</b><p>${safe(n.actor_name)}  ${n.kind==='reply'?'رد على موضوعك':n.kind==='like'?'أعجب بمشاركتك':n.kind==='message'?'أرسل لك رسالة خاصة':'أرسل إليك تحديثاً'}: <a href="${n.kind==='message'?'/messages.html':'/forum-topic.html?id='+encodeURIComponent(n.topic_id||'')}">${safe(n.kind==='message'?'فتح الرسائل':n.topic_title||'عرض النقاش')}</a></p><small>${safe(new Intl.DateTimeFormat('ar',{dateStyle:'medium',timeStyle:'short'}).format(new Date(n.created_at)))}</small></div></article>`).join('');
  }catch{$('#notifications-state').textContent='تعذر تحميل الإشعارات حالياً.';}
 }
 $('#mark-read').addEventListener('click',async()=>{
