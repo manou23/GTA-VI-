@@ -34,9 +34,11 @@ async function getConversation(env, userId, conversationId) {
     FROM forum_conversation_members cm JOIN users u ON u.id=cm.user_id
     WHERE cm.conversation_id=? AND cm.user_id<>? AND u.status='active'\n      AND (SELECT COUNT(*) FROM forum_conversation_members all_members WHERE all_members.conversation_id=cm.conversation_id)=2 LIMIT 1
   `).bind(conversationId,userId).first();
-  const ownMembership = await env.COMMUNITY_DB.prepare(
-    SELECT conversation_id FROM forum_conversation_members WHERE conversation_id=? AND user_id=? AND (SELECT COUNT(*) FROM forum_conversation_members all_members WHERE all_members.conversation_id=forum_conversation_members.conversation_id)=2
-  ).bind(conversationId,userId).first();
+  const ownMembership = await env.COMMUNITY_DB.prepare(`
+    SELECT conversation_id FROM forum_conversation_members
+    WHERE conversation_id=? AND user_id=?
+      AND (SELECT COUNT(*) FROM forum_conversation_members all_members WHERE all_members.conversation_id=forum_conversation_members.conversation_id)=2
+  `).bind(conversationId,userId).first();
   if (!member || !ownMembership) return null;
   const messages = await env.COMMUNITY_DB.prepare(`
     SELECT m.id,m.body,m.created_at,m.sender_id,
@@ -102,6 +104,7 @@ export async function onRequestPost({ request, env }) {
     const member = await env.COMMUNITY_DB.prepare(`
       SELECT cm.user_id FROM forum_conversation_members cm
       WHERE cm.conversation_id=? AND cm.user_id=?
+        AND (SELECT COUNT(*) FROM forum_conversation_members all_members WHERE all_members.conversation_id=cm.conversation_id)=2
     `).bind(conversationId,user.id).first();
     if (!member) return json({ error:'conversation_not_found' },404);
 
@@ -118,7 +121,8 @@ export async function onRequestPost({ request, env }) {
     if (!body || [...body].length > 4000) return json({ error:'invalid_message' },400);
     const recipient = await env.COMMUNITY_DB.prepare(`
       SELECT u.id FROM forum_conversation_members cm JOIN users u ON u.id=cm.user_id
-      WHERE cm.conversation_id=? AND cm.user_id<>? AND u.status='active' LIMIT 1
+      WHERE cm.conversation_id=? AND cm.user_id<>? AND u.status='active'
+        AND (SELECT COUNT(*) FROM forum_conversation_members all_members WHERE all_members.conversation_id=cm.conversation_id)=2 LIMIT 1
     `).bind(conversationId,user.id).first();
     if (!recipient) return json({ error:'recipient_unavailable' },404);
     const messageId = id();
