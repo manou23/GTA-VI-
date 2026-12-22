@@ -17,7 +17,8 @@
 - Members can report topics and replies. Role-protected moderation APIs and an admin dashboard support report review, hide/restore/lock/pin/remove actions, user suspension, and an audit trail.
 - Authenticated members can publish public topics and replies. Replying to another member creates a notification, and the UI supports quoting existing replies.
 - Topic creation and replies are protected by same-origin checks, authenticated sessions, payload limits, prepared statements, and D1-backed per-member throttles.
-- Private messages, moderator queues/actions, member suspensions, reputation rules, and an administrator dashboard are not yet exposed in the UI/API.
+- Private one-to-one messaging is available through `/messages.html` and `GET/POST /api/forum/messages`. Conversation membership is checked server-side; messages are private to the two participants, writes are same-origin protected and rate-limited, and new messages create inbox notifications. Demo members cannot receive or initiate private conversations.
+- The moderation dashboard currently reviews topic/reply reports and supports hide/restore/lock/pin/remove actions. User suspension and message moderation are not yet exposed in the UI/API. Reputation tables exist but reputation scoring rules are not active.
 
 ## Existing Preview infrastructure
 
