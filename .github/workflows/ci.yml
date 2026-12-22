@@ -30,6 +30,7 @@ jobs:
           test -s dist/profile.html
           test -s dist/notifications.html
           test -s dist/admin.html
+          test -s dist/messages.html
           test -s functions/api/forum/topic.js
           test -s functions/api/forum/profile.js
           test -s functions/api/forum/profile-update.js
@@ -38,6 +39,8 @@ jobs:
           test -s functions/api/forum/report.js
           test -s functions/api/admin/reports.js
           test -s functions/api/admin/action.js
+          test -s functions/api/forum/messages.js
+          node --check src/messages.js
           test -s functions/api/forum/replies.js
           test -s functions/api/auth/register.js
           test -s functions/api/auth/login.js
