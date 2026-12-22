@@ -19,7 +19,8 @@ export default defineConfig({
         account: page('./account.html'),
         profile: page('./profile.html'),
         notifications: page('./notifications.html'),
-        admin: page('./admin.html')
+        admin: page('./admin.html'),
+        messages: page('./messages.html')
       }
     }
   },
