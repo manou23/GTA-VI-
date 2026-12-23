@@ -21,7 +21,7 @@ jobs:
       - name: Verify production pages and community backend scaffold
         run: |
           test -s dist/index.html
-          grep -q 'GTA VI COMMUNITY FORUM' dist/index.html
+          grep -q 'LEONIDA — Vice City Community' dist/index.html
           grep -q 'topic-list' dist/index.html
           grep -q 'category-board' dist/index.html
           test -s dist/forum-topic.html
