@@ -14,7 +14,21 @@ document.querySelectorAll('[data-mode]').forEach((button) => button.addEventList
 async function request(url, options = {}) {
   const response = await fetch(url, { credentials: 'same-origin', ...options, headers: { accept: 'application/json', ...(options.headers || {}) } });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || (data.error === 'rate_limited' ? 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.' : 'تعذر إكمال الطلب. تحقق من البيانات وحاول مجدداً.'));
+  if (!response.ok) {
+    const messages = {
+      invalid_username: 'اسم المستخدم يجب أن يتكون من 3 إلى 24 حرفاً إنجليزياً أو رقماً أو _ فقط.',
+      invalid_display_name: 'الاسم الظاهر يجب أن يتكون من حرفين على الأقل وبحد أقصى 40 حرفاً.',
+      weak_password: 'كلمة المرور يجب أن تكون بين 6 و128 حرفاً.',
+      username_taken: 'اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.',
+      rate_limited: 'وصلت إلى الحد المؤقت للمحاولات. انتظر 15 دقيقة ثم حاول مجدداً.',
+      origin_rejected: 'تعذر التحقق من مصدر الطلب. حدّث الصفحة وحاول مجدداً.',
+      service_unavailable: 'خدمة التسجيل غير متاحة مؤقتاً. حاول بعد قليل.',
+      registration_unavailable: 'تعذر إنشاء الحساب بسبب مشكلة مؤقتة في الخادم. لم يتم إنشاء الحساب؛ حاول لاحقاً.',
+      payload_too_large: 'البيانات المرسلة أطول من المسموح بها.',
+      invalid_request: 'تعذر قراءة البيانات. حدّث الصفحة وأعد المحاولة.'
+    };
+    throw new Error(data.message || messages[data.error] || 'تعذر إكمال الطلب. تحقق من البيانات وحاول مجدداً.');
+  }
   return data;
 }
 async function refreshSession() {
