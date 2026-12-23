@@ -13,7 +13,14 @@ export default defineConfig({
       input: {
         home: page('./index.html'),
         guides: page('./guides.html'),
-        discoveries: page('./discoveries.html')
+        discoveries: page('./discoveries.html'),
+        forumTopic: page('./forum-topic.html'),
+        forumCategory: page('./forum-category.html'),
+        account: page('./account.html'),
+        profile: page('./profile.html'),
+        notifications: page('./notifications.html'),
+        admin: page('./admin.html'),
+        messages: page('./messages.html')
       }
     }
   },

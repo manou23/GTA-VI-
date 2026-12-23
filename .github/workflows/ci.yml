@@ -16,10 +16,46 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run check
+      - run: npm test
       - run: npm run build
-      - name: Verify every production page
+      - name: Verify production pages and community backend scaffold
         run: |
           test -s dist/index.html
+          grep -q 'LEONIDA — Vice City Community' dist/index.html
+          grep -q 'topic-list' dist/index.html
+          grep -q 'category-board' dist/index.html
+          test -s dist/forum-topic.html
+          test -s dist/forum-category.html
+          test -s dist/account.html
+          test -s dist/profile.html
+          test -s dist/notifications.html
+          test -s dist/admin.html
+          test -s dist/messages.html
+          test -s functions/api/forum/topic.js
+          test -s functions/api/forum/profile.js
+          test -s functions/api/forum/profile-update.js
+          test -s functions/api/forum/like.js
+          test -s functions/api/forum/notifications.js
+          test -s functions/api/forum/report.js
+          test -s functions/api/admin/reports.js
+          test -s functions/api/admin/action.js
+          test -s functions/api/forum/messages.js
+          node --check src/messages.js
+          test -s functions/api/forum/replies.js
+          test -s functions/api/auth/register.js
+          test -s functions/api/auth/login.js
+          test -s functions/api/auth/me.js
+          test -s functions/api/auth/logout.js
+          test -s functions/_lib/auth.js
+          node --check src/forum-category.js
           test -s dist/guides.html
           test -s dist/discoveries.html
           test -s dist/assets
+          test -s functions/api/health.js
+          test -s functions/api/forum/categories.js
+          test -s functions/api/forum/topics.js
+          test -s migrations/0003_forum_hierarchy_and_auth_limits.sql
+          grep -q 'forum_demo_members' migrations/0002_preview_demo_content.sql
+          grep -q 'CREATE TABLE IF NOT EXISTS forum_categories' migrations/0001_leonida_forum.sql
+          grep -q 'CREATE TABLE IF NOT EXISTS forum_moderation_actions' migrations/0001_leonida_forum.sql
+          grep -q 'COMMUNITY_DB' docs/COMMUNITY_BACKEND.md
