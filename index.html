@@ -3,93 +3,58 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090a12">
-<meta name="description" content="LEONIDA — مجتمع GTA VI العربي، أخبار ونقاشات واكتشافات Vice City.">
-<title>LEONIDA — Vice City Community</title>
+<meta name="description" content="LEONIDA — موسوعة GTA VI العربية: تعلم القصة والعالم والمهمات والمركبات وأنظمة اللعب مع أدلة منظمة ومعلومات موثقة.">
+<title>LEONIDA — موسوعة GTA VI التعليمية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
 </head>
-<body class="forum-body vice-dashboard">
+<body class="forum-body vice-dashboard learning-dashboard">
 <div class="vc-backdrop" aria-hidden="true"></div>
 <div class="vc-app">
-  <aside class="vc-rail">
-    <a class="vc-logo" href="/" aria-label="LEONIDA home"><span class="vc-logo-mark">VI</span><b>LEONIDA</b><small>VICE CITY</small></a>
-    <nav class="vc-rail-nav" aria-label="التنقل الرئيسي">
-      <a class="active" href="#overview"><i>♜</i><span>الرئيسية</span></a>
-      <a href="#latest"><i>▤</i><span>الأخبار</span></a>
-      <a href="/guides.html"><i>▷</i><span>الأدلة</span></a>
-      <a href="#events"><i>▦</i><span>الفعاليات</span></a>
-      <a href="#pulse"><i>▥</i><span>الإحصاءات</span></a>
-      <a href="/discoveries.html"><i>♧</i><span>الاكتشافات</span></a>
-      <a href="/account.html"><i>⚙</i><span>الحساب</span></a>
-    </nav>
-    <a class="vc-rail-community" href="/account.html"><span>＋</span> انضم إلينا</a>
-  </aside>
-
-  <main class="vc-main" id="overview">
-    <header class="vc-topbar">
-      <div class="vc-breadcrumb"><span>LEONIDA NETWORK</span><b>/</b> VICE CITY</div>
-      <nav class="vc-top-links"><a class="selected" href="#overview">Live Overview</a><a href="#latest">Sessions</a><a href="#pulse">Leaderboards</a><a href="#latest">Newswire</a></nav>
-      <div class="vc-top-actions"><span class="vc-live-dot">COMMUNITY LIVE</span><a href="/account.html">دخول / حساب جديد</a></div>
-    </header>
-
-    <section class="vc-hero">
-      <div class="vc-hero-art" aria-hidden="true">
-        <div class="vc-sunset"></div><div class="vc-skyline"></div><div class="vc-city-glow"></div>
-        <div class="vc-palm palm-one"></div><div class="vc-palm palm-two"></div><div class="vc-palm palm-three"></div>
-        <div class="vc-road"></div><div class="vc-car"><i></i></div>
-        <span class="vc-road-label">OCEAN DRIVE · LEONIDA</span>
-      </div>
-      <div class="vc-hero-copy">
-        <span class="vc-script-kicker">WELCOME TO</span>
-        <h1>Vice City</h1>
-        <strong>GRAND THEFT AUTO VI</strong>
-        <p>وجهتك العربية لأخبار GTA VI، النقاشات، الاكتشافات، الأدلة ومجتمع اللاعبين.</p>
-        <div class="vc-hero-buttons"><a class="vc-button hot" href="#latest">◉ استكشف المجتمع</a><a class="vc-button outline" href="/account.html">☆ انضم إلى اللاعبين</a></div>
-      </div>
-      <span class="vc-hero-index">LEONIDA / 001</span>
-    </section>
-
-    <section class="vc-section-head" id="latest"><div><span class="vc-overline">FROM THE COMMUNITY</span><h2>آخر <em>التحديثات</em></h2></div><a href="#feed">عرض كل المواضيع ↗</a></section>
-    <div class="vc-news-grid">
-      <a class="vc-news-card news-one" href="/guides.html"><span class="vc-tag">GUIDES</span><b>دليلك لاكتشاف<br>عالم ليونيدا</b><small>المناطق · الأسرار · الخرائط</small></a>
-      <a class="vc-news-card news-two" href="/discoveries.html"><span class="vc-tag violet">DISCOVERY</span><b>أسرار Vice City<br>بانتظارك</b><small>شارك اكتشافاتك مع المجتمع</small></a>
-      <a class="vc-news-card news-three" href="#feed"><span class="vc-tag amber">COMMUNITY</span><b>نقاشات اللاعبين<br>في مكان واحد</b><small>آراء · نظريات · تجارب</small></a>
-      <a class="vc-news-card news-four" href="/forum-category.html?slug=media"><span class="vc-tag">MEDIA</span><b>معرض الصور<br>واللقطات</b><small>لقطات المجتمع ومشاركاته</small></a>
-    </div>
-
-    <div class="vc-lower-grid">
-      <section class="vc-panel vc-feed-panel" id="feed">
-        <div class="vc-panel-heading"><div><span class="vc-overline">COMMUNITY FEED / 001</span><h2>نبض <em>المجتمع</em></h2></div><button id="open-composer" class="vc-small-hot" type="button">＋ موضوع جديد</button></div>
-        <div class="vc-feed-tools"><label class="vc-search"><span>⌕</span><input id="topic-search" type="search" placeholder="ابحث في نقاشات ليونيدا..." autocomplete="off"><kbd>/</kbd></label><div class="vc-feed-tabs" role="tablist" aria-label="ترتيب المواضيع"><button class="feed-tab active" data-sort="latest" type="button">الأحدث</button><button class="feed-tab" data-sort="popular" type="button">الأكثر نشاطاً</button><button class="feed-tab" data-sort="unanswered" type="button">دون ردود</button></div></div>
-        <div class="vc-category-filter" aria-label="تصفية الأقسام"><a class="side-link active" href="#feed" data-category="all">الكل</a><a class="side-link" href="#feed" data-category="general">ساحة اللاعبين</a><a class="side-link" href="#feed" data-category="story">القصة</a><a class="side-link" href="#feed" data-category="world">العالم</a><a class="side-link" href="#feed" data-category="vehicles">المركبات</a><a class="side-link" href="#feed" data-category="missions">المهمات</a><a class="side-link" href="#feed" data-category="help">المساعدة</a><a class="side-link" href="#feed" data-category="media">الوسائط</a></div>
-        <div class="active-filter" id="active-filter" hidden><span id="filter-name"></span><button id="clear-filter" type="button">إلغاء ×</button></div>
-        <div class="sample-note demo-disclosure" role="note">تنبيه الشفافية: الأعضاء والمواضيع التي تحمل وسم «حساب تجريبي» محتوى توضيحي أنشأه فريق LEONIDA لشرح طريقة استخدام المنتدى. هذه ليست حسابات أو مشاركات لأشخاص حقيقيين، ولا يمكن تسجيل الدخول بهذه الحسابات. انضم بحسابك لإضافة نقاشات حقيقية.</div>
-        <div class="topic-list vc-topic-list" id="topic-list" aria-live="polite"></div>
-        <div class="no-topics" id="no-topics" hidden><b>لا توجد مواضيع في هذا القسم حالياً.</b><p>كن أول من يبدأ النقاش.</p><button type="button" id="empty-compose">أضف موضوعاً</button></div>
-        <div class="sample-note" id="feed-status" hidden></div>
-        <div id="category-board" hidden></div>
-      </section>
-      <aside class="vc-right-column">
-        <section class="vc-panel vc-overview-card">
-          <div class="vc-panel-heading"><h3>VICE CITY OVERVIEW</h3><span class="vc-palm-icon">♣</span></div>
-          <div class="vc-mini-art"><span>VICE CITY</span><b>THE CITY NEVER SLEEPS</b></div>
-          <p>مدينة لا تنام، حيث تلتقي الطموحات والأسرار على شاطئ ليونيدا.</p>
-          <div class="vc-feature-grid"><span>♧<small>عالم مفتوح</small></span><span>ϟ<small>أحداث ديناميكية</small></span><span>♢<small>عصابات ومهام</small></span><span>◇<small>اكتشافات</small></span><span>＄<small>اقتصاد اللعبة</small></span><span>◎<small>أنشطة متعددة</small></span></div>
-        </section>
-        <section class="vc-panel vc-community-card" id="pulse">
-          <div class="vc-panel-heading"><h3>COMMUNITY PULSE</h3><span class="vc-live-label">LIVE</span></div>
-          <div class="vc-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="vc-pulse-stats"><div><b>LEONIDA</b><small>مجتمع اللاعبين</small></div><div><b>24/7</b><small>نقاشات مفتوحة</small></div><div><b>GTA VI</b><small>عالم واحد</small></div></div>
-        </section>
-        <section class="vc-panel vc-countdown" id="events"><div class="vc-panel-heading"><h3>UPCOMING EVENTS</h3><span>EVENTS</span></div><p>تابع الفعاليات والنقاشات المجتمعية القادمة.</p><a href="/account.html">فعّل حسابك لتشارك ↗</a></section>
-        <section class="vc-panel vc-platforms"><div class="vc-panel-heading"><h3>PLATFORMS</h3><span>GTA VI</span></div><div><b>PS5</b><b>XBOX</b></div><small>المعلومات الرسمية حول المنصات والتحديثات.</small></section>
-      </aside>
-    </div>
-    <footer class="vc-footer"><b>LEONIDA / VICE CITY</b><span>مجتمع مستقل من اللاعبين، غير تابع لـ Rockstar Games أو Take-Two Interactive.</span><a href="/messages.html">الرسائل الخاصة ↗</a></footer>
-  </main>
+<aside class="vc-rail">
+<a class="vc-logo" href="/" aria-label="LEONIDA"><span class="vc-logo-mark">VI</span><b>LEONIDA</b><small>FIELD GUIDE</small></a>
+<nav class="vc-rail-nav" aria-label="التنقل الرئيسي">
+<a class="active" href="#overview"><i>⌂</i><span>الرئيسية</span></a>
+<a href="#learning-paths"><i>▤</i><span>الأدلة</span></a>
+<a href="#world"><i>⌖</i><span>العالم</span></a>
+<a href="#characters"><i>♙</i><span>الشخصيات</span></a>
+<a href="#gameplay"><i>⚙</i><span>اللعب</span></a>
+<a href="/discoveries.html"><i>✧</i><span>الاكتشافات</span></a>
+<a href="/forum-category.html?slug=general"><i>◉</i><span>المجتمع</span></a>
+<a href="/account.html"><i>◎</i><span>الحساب</span></a>
+</nav>
+<a class="vc-rail-community" href="/account.html"><span>＋</span> انضم إلينا</a>
+</aside>
+<main class="vc-main" id="overview">
+<header class="vc-topbar">
+<div class="vc-breadcrumb"><span>LEONIDA KNOWLEDGE</span><b>/</b> GTA VI ACADEMY</div>
+<nav class="vc-top-links"><a class="selected" href="#overview">الموسوعة</a><a href="#learning-paths">مسارات التعلم</a><a href="#world">الأطلس</a><a href="/forum-category.html?slug=general">المجتمع</a></nav>
+<div class="vc-top-actions"><span class="vc-live-dot">FIELD GUIDE</span><a href="/account.html">دخول / حساب جديد</a></div>
+</header>
+<section class="vc-hero">
+<div class="vc-hero-art" aria-hidden="true"></div>
+<div class="vc-hero-copy">
+<span class="vc-script-kicker">WELCOME TO LEONIDA</span>
+<h1>اكتشف كل زاوية.</h1>
+<strong>GRAND THEFT AUTO VI · THE COMPLETE FIELD GUIDE</strong>
+<p>موسوعتك العربية لتعلّم GTA VI: من القصة والشخصيات إلى عالم ليونيدا والمهمات والمركبات وأنظمة اللعب.</p>
+<div class="vc-hero-buttons"><button class="vc-button hot" id="start-learning" type="button">ابدأ رحلة التعلم ↗</button><a class="vc-button outline" href="/guides.html">مكتبة المعلومات الموثقة</a></div>
 </div>
-
-<div class="demo-disclosure vc-demo" role="note"><b>نسخة معاينة</b><span>الأعضاء والمواضيع والردود التجريبية بيانات توضيحية وليست نشاطاً حقيقياً.</span></div>
-<dialog class="composer-dialog" id="composer-dialog"><form id="topic-form" method="dialog"><div class="dialog-top"><div><span class="forum-kicker">NEW TOPIC / 001</span><h2>إضافة <em>موضوع جديد</em></h2></div><button class="dialog-close" type="button" id="close-composer" aria-label="إغلاق">×</button></div><label>عنوان الموضوع<input name="title" required maxlength="110" placeholder="اكتب عنواناً واضحاً للموضوع"></label><label>القسم<select name="category"><option value="general">ساحة اللاعبين</option><option value="story">القصة والشخصيات</option><option value="world">عالم ليونيدا</option><option value="vehicles">المركبات والتعديل</option><option value="missions">المهمات والتحديات</option><option value="help">المساعدة والأسئلة</option><option value="media">الصور والفيديو</option></select></label><label>نص المشاركة<textarea name="body" required rows="6" maxlength="5000" placeholder="اكتب مشاركتك..."></textarea></label><div class="dialog-warning">يُنشر الموضوع في القسم المختار بعد تسجيل الدخول. احرص على احترام القوانين وعدم مشاركة معلوماتك الخاصة.</div><div class="dialog-actions"><button type="submit" class="publish-local">نشر الموضوع</button><button type="button" id="cancel-composer" class="cancel-local">إلغاء</button></div></form></dialog>
-<script type="module" src="/src/forum.js"></script>
+<span class="vc-hero-index">LEONIDA / KNOWLEDGE BASE 001</span>
+</section>
+<div class="learning-intro">
+<section class="learning-welcome"><span class="vc-overline">YOUR LEONIDA FIELD GUIDE</span><h2>من لاعب جديد إلى خبير في ليونيدا</h2><p>تعلم خطوة بخطوة، ابحث في الموضوعات، واحفظ تقدمك على جهازك. كل معلومة لها حالة توثيق واضحة، وما لم يُكشف رسمياً لن نقدمه كحقيقة.</p></section>
+<section class="learning-progress"><div class="learning-progress-head"><span>تقدمك في الموسوعة</span><b id="progress-value">0/8</b></div><div class="learning-progress-track"><span id="progress-bar"></span></div><div class="learning-progress-foot"><span>التقدم محفوظ على هذا الجهاز فقط</span><b id="progress-percent">0%</b><button id="reset-progress" type="button">إعادة ضبط</button></div></section>
+</div>
+<div class="vc-section-head" id="learning-paths"><div><span class="vc-overline">LEARNING PATHS / 08 MODULES</span><h2>مسارات <em>التعلّم</em></h2></div><span class="learn-result-count"><b id="learning-count">8</b> أدلة تعليمية</span></div>
+<div class="learning-tools"><label class="learning-search"><span>⌕</span><input id="learning-search" type="search" placeholder="ابحث عن القصة أو المركبات أو المهمات..." autocomplete="off"><kbd>/</kbd></label><div class="learning-filters" id="learning-filters"><button class="active" data-filter="all" type="button">الكل</button><button data-filter="basics" type="button">الأساسيات</button><button data-filter="story" type="button">القصة</button><button data-filter="world" type="button">العالم</button><button data-filter="play" type="button">أسلوب اللعب</button></div></div>
+<div class="learning-grid" id="learning-grid" aria-live="polite"></div><div id="no-learning-results" hidden>لا توجد نتائج مطابقة. جرّب تصنيفاً أو كلمة بحث أخرى.</div>
+<div class="learning-trust"><span>✳</span><div><b>منهجية LEONIDA للتحقق</b><p>نفصل بين الحقائق الرسمية، والمعلومات التي شوهدت أو اختُبرت، وتحليلات المجتمع، والشائعات. لا نضع مواقع أو حلولاً أو إحصاءات غير مثبتة، ولا نستخدم حسابات تجريبية على أنها مصادر.</p></div></div>
+<div class="vc-section-head" id="world" style="margin-top:22px"><div><span class="vc-overline">EXPLORE THE WORLD</span><h2>أقسام <em>الموسوعة</em></h2></div></div>
+<div class="learning-quicklinks"><a href="/guides.html">قاعدة المعلومات الموثقة ↗</a><a href="#learning-paths">القصة والشخصيات ↗</a><a href="#learning-paths">المناطق والأطلس ↗</a><a href="#learning-paths">المهمات والأنشطة ↗</a><a href="#learning-paths">المركبات والقيادة ↗</a><a href="#learning-paths">الأسلحة والقتال ↗</a><a href="#learning-paths">الأسرار والمقتنيات ↗</a><a href="/discoveries.html">دفتر اكتشافاتك ↗</a></div>
+<div class="vc-section-head" id="characters" style="margin-top:22px"><div><span class="vc-overline">COMMUNITY KNOWLEDGE</span><h2>تعلّم مع <em>المجتمع</em></h2></div><a href="/forum-category.html?slug=general">انتقل للنقاشات ↗</a></div>
+<section class="learning-welcome" style="margin-bottom:14px"><h2>شارك الملاحظات وناقش الأدلة</h2><p>المجتمع مساحة للأسئلة والتحليل وتبادل التجارب. تبقى المقالات التعليمية منفصلة عن النقاشات، ولا تتحول مشاركة عضو إلى معلومة مؤكدة إلا بعد التحقق.</p><div class="vc-hero-buttons" style="margin-top:12px"><a class="vc-button hot" href="/forum-category.html?slug=general">افتح مجتمع LEONIDA</a><a class="vc-button outline" href="/discoveries.html">سجل اكتشافاً جديداً</a></div></section>
+<footer class="vc-footer"><b>LEONIDA / FIELD GUIDE</b><span>موسوعة مستقلة غير تابعة لـ Rockstar Games أو Take-Two Interactive.</span><a href="/admin.html">إدارة المحتوى ↗</a></footer>
+</main></div>
+<script type="module" src="/src/learning.js"></script>
 </body></html>
