@@ -30,7 +30,8 @@ A read-only schema inspection found no non-demo user accounts in the Preview dat
 
 - `0001_leonida_forum.sql`: forum boards, topics, replies, reactions, messaging, notification, moderation, and reputation tables. Applied to Preview on 18 December 2026.
 - `0002_preview_demo_content.sql`: synthetic demo data only; do not apply to production.
-- `0003_forum_hierarchy_and_auth_limits.sql`: adds `parent_id` for nested boards and the `forum_auth_rate_limits` table. This migration must be applied to Preview before registration/login, topic/reply writes, and the nested directory can operate. It is additive and does not alter existing users or sessions.
+- `0003_forum_hierarchy_and_auth_limits.sql`: adds `parent_id` for nested boards and the `forum_auth_rate_limits` table. This migration must be applied to Preview before registration/login, topic/reply writes, and the nested directory can operate.
+- `0004_player_discoveries.sql`: adds member-owned private field notes. It must be applied to Preview before account-backed discovery sync works; local-only notes and JSON export/import remain available without it. It is additive and does not alter existing users or sessions.
 
 ## Security and launch gates
 
@@ -43,6 +44,10 @@ A read-only schema inspection found no non-demo user accounts in the Preview dat
 7. Private messages must be accessible only to conversation members and must not appear in public logs.
 8. Keep moderation actions auditable. Prefer hidden / removed states over destructive deletion where appropriate.
 9. Add automated tests for authentication, authorization, CSRF, validation, rate limiting, and privacy before public launch.
+
+## Private player discoveries
+
+The field journal remains local-first and continues to work without an account. When a member is signed in and migration `0004_player_discoveries.sql` is present, notes are synchronized to D1 under that member's `user_id`. Reads and deletes are scoped to the authenticated owner; notes are not public. The endpoint validates category/status, bounds fields, accepts only HTTP(S) evidence links, checks same-origin on writes, and applies per-member/IP rate limits. The UI keeps local storage and JSON export as a fallback. Cloud sync is not considered enabled until the Preview migration and cross-account privacy tests pass.
 
 ## Remaining implementation sequence
 
