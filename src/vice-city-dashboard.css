@@ -53,3 +53,22 @@ body.vice-dashboard{background:var(--vc-bg)!important;color:var(--vc-text);font-
 @media(max-width:440px){.vc-rail-nav a{width:31px}.vc-rail-nav a i{font-size:15px}.vc-logo>b{font-size:11px}.vc-top-links{gap:9px}.vc-top-links a{font-size:10px}.vc-hero{height:340px}.vc-hero-copy h1{font-size:46px}.vc-hero-copy{max-width:235px}.vc-hero-art{opacity:.9}.vc-car{left:5%;transform:scale(.62);transform-origin:bottom left}.vc-news-card{height:125px;padding:9px}.vc-news-card b{font-size:11px}.vc-right-column{grid-template-columns:1fr}.vc-topic-list .topic-card{grid-template-columns:30px minmax(0,1fr);}.vc-topic-list .topic-stats{grid-column:2;flex-direction:row;justify-content:flex-start}.vc-footer{padding-bottom:30px}}
 
 .vc-category-filter{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}.vc-category-filter .side-link{font:9px var(--vc-font);color:#aeb5c7;text-decoration:none;border:1px solid #2c3346;background:#090e19;padding:5px 8px;border-radius:4px}.vc-category-filter .side-link.active,.vc-category-filter .side-link:hover{color:#ff59b8;border-color:#f329a277;background:#f329a214}
+
+
+/* Official Rockstar GTA VI media — replace placeholder gradients with real Vice City imagery. */
+.vc-hero{background:#100d1c url("https://www.rockstargames.com/VI/_next/static/media/Vice_City_13.0iq8ff474tsdx.jpg?akim=1&imdensity=1&imwidth=3840") center 46%/cover no-repeat}
+.vc-hero:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#080a12e8 0%,#080a128c 34%,#080a1210 72%),linear-gradient(0deg,#090d16 0%,transparent 34%,#090a1220 100%)}
+.vc-hero-art{background:linear-gradient(180deg,#100b1b20,#090d16a6)}
+.vc-hero-copy{z-index:4}
+.vc-news-card{background-size:cover;background-position:center}
+.vc-news-card:before{background:linear-gradient(0deg,#080a12f2 0%,#080a1270 46%,#080a1210 100%);opacity:1}
+.vc-news-card:after{content:none}
+.vc-news-card.news-one{background-image:url("https://www.rockstargames.com/VI/_next/static/media/Vice_City_15.11tb0mz68edqo.jpg?akim=1&imdensity=1&imwidth=1600")}
+.vc-news-card.news-two{background-image:url("https://www.rockstargames.com/VI/_next/static/media/Jason_and_Lucia_03.15z-.c0tptrzs.jpg?akim=1&imdensity=1&imwidth=1600")}
+.vc-news-card.news-three{background-image:url("https://www.rockstargames.com/VI/_next/static/media/Jason_Duval_03.0-1vum7x-3vtp.jpg?akim=1&imdensity=1&imwidth=1600")}
+.vc-news-card.news-four{background-image:url("https://www.rockstargames.com/VI/_next/static/media/Lucia_Caminos_06.0fxbjfk0jakb3.jpg?akim=1&imdensity=1&imwidth=1600")}
+.vc-mini-art{background-image:linear-gradient(0deg,#090d19e8 0%,#090d1933 60%,#090d1910),url("https://www.rockstargames.com/VI/_next/static/media/Vice_City_15.11tb0mz68edqo.jpg?akim=1&imdensity=1&imwidth=1200");background-size:cover;background-position:center 48%}
+.vc-mini-art:before{content:none}
+.vc-hero-art .vc-sunset,.vc-hero-art .vc-skyline,.vc-hero-art .vc-city-glow,.vc-hero-art .vc-palm,.vc-hero-art .vc-road,.vc-hero-art .vc-car{display:none}
+.vc-hero-art{background:transparent}
+@media(max-width:760px){.vc-hero{background-position:58% center}.vc-hero:after{background:linear-gradient(90deg,#080a12d9,#080a1250 75%),linear-gradient(0deg,#090d16 0%,transparent 40%)}}
