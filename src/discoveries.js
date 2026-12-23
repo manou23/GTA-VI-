@@ -3,6 +3,7 @@ import './discoveries.css';
 import './vice-city-shell.js';
 
 const KEY = 'leonida-field-notes-v1';
+let storageKey = KEY;
 const form = document.querySelector('#entry-form');
 const list = document.querySelector('#journal-entries');
 const empty = document.querySelector('#journal-empty');
@@ -36,14 +37,14 @@ function safeUrl(value) {
   try { const url = new URL(String(value)); return ['http:', 'https:'].includes(url.protocol) ? url.href.slice(0, 500) : ''; }
   catch { return ''; }
 }
-function load() {
+function load(key = storageKey) {
   try {
-    const value = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const value = JSON.parse(localStorage.getItem(key) || '[]');
     return Array.isArray(value) ? value.map(normalize).filter(Boolean).slice(0, 500) : [];
   } catch { return []; }
 }
 function persistLocal() {
-  try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch { setSync('تعذر الحفظ المحلي؛ مساحة المتصفح قد تكون ممتلئة.', true); }
+  try { localStorage.setItem(storageKey, JSON.stringify(entries)); } catch { setSync('تعذر الحفظ المحلي؛ مساحة المتصفح قد تكون ممتلئة.', true); }
 }
 function setSync(message, error = false) {
   if (!syncStatus) return;
@@ -97,6 +98,13 @@ async function bootstrap() {
   try {
     const session = await api('/api/auth/me');
     signedIn = Boolean(session.authenticated);
+    if (signedIn && /^[a-zA-Z0-9_.-]{2,32}$/.test(String(session.user?.username || ''))) {
+      storageKey = KEY + ':' + session.user.username;
+      const accountEntries = load(storageKey);
+      const merged = new Map(accountEntries.map(item => [item.id, item]));
+      entries.forEach(item => { if (!merged.has(item.id)) merged.set(item.id, item); });
+      entries = [...merged.values()].sort((a,b) => Date.parse(b.created) - Date.parse(a.created)).slice(0,500);
+    }
   } catch { signedIn = false; }
   if (!signedIn) {
     setSync('ملاحظاتك محفوظة على هذا الجهاز فقط. سجّل الدخول لمزامنتها بين أجهزتك.');
