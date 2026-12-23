@@ -1,11 +1,9 @@
-name: mesut_iptv
-description: Mesut IPTV player for Android phones and Android TV
+name: mesut
+description: Mesut IPTV player for Android and Android TV
 publish_to: none
-version: 2.0.0+1
-
+version: 2.0.0+5
 environment:
   sdk: ">=3.3.0 <4.0.0"
-
 dependencies:
   flutter:
     sdk: flutter
@@ -14,11 +12,10 @@ dependencies:
   media_kit: ^1.1.11
   media_kit_video: ^1.2.5
   media_kit_libs_video: ^1.0.5
-
+  url_launcher: ^6.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
-
 flutter:
   uses-material-design: true
