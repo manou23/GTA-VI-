@@ -1,5 +1,6 @@
 import './styles.css';
 import './forum.css';
+import './vice-city-shell.js';
 const $=s=>document.querySelector(s);
 const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'وقت غير محدد':new Intl.DateTimeFormat('ar',{dateStyle:'medium',timeStyle:'short'}).format(d)};
