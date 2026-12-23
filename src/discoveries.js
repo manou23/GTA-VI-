@@ -1,5 +1,6 @@
 import './styles.css';
 import './discoveries.css';
+import './vice-city-shell.js';
 const KEY='leonida-field-notes-v1';
 const form=document.querySelector('#entry-form'),list=document.querySelector('#journal-entries'),empty=document.querySelector('#journal-empty');
 const labels={location:'موقع / منطقة',vehicle:'مركبة',character:'شخصية',mission:'مهمة / نشاط',collectible:'مقتنى',other:'أخرى'};
