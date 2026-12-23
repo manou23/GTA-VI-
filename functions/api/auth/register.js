@@ -34,7 +34,8 @@ export async function onRequestPost({ request, env }) {
   } catch (error) {
     const message = String(error?.message || '');
     if (/UNIQUE constraint failed: users.username/i.test(message)) return json({ error: 'username_taken', message: 'اسم المستخدم مستخدم بالفعل.' }, 409);
-    console.error('LEONIDA registration failed:', error);\n    return json({ error: 'registration_unavailable', message: 'تعذر إنشاء الحساب بسبب مشكلة مؤقتة في الخادم. حاول لاحقاً.' }, 503);
+    console.error('LEONIDA registration failed:', error);
+    return json({ error: 'registration_unavailable', message: 'تعذر إنشاء الحساب بسبب مشكلة مؤقتة في الخادم. حاول لاحقاً.' }, 503);
   }
 }
 
