@@ -27,7 +27,8 @@ function normalize(item) {
     status: statuses.has(item.status) ? item.status : 'unverified',
     notes: String(item.notes || '').trim().slice(0, 1200),
     evidence,
-    created: Number.isFinite(Date.parse(item.created)) ? new Date(item.created).toISOString() : new Date().toISOString()
+    created: Number.isFinite(Date.parse(item.created)) ? new Date(item.created).toISOString() : new Date().toISOString(),
+    _synced: Boolean(item._synced)
   };
 }
 function safeUrl(value) {
@@ -59,6 +60,7 @@ async function saveCloud(item) {
   if (!cloudReady) return;
   try {
     await api('/api/player/discoveries', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(item) });
+    item._synced = true;
   } catch { cloudReady = false; setSync('تعذرت المزامنة الآن. بقيت ملاحظاتك محفوظة على هذا الجهاز.', true); }
 }
 function stats() {
@@ -103,12 +105,13 @@ async function bootstrap() {
   try {
     const remote = await api('/api/player/discoveries');
     cloudReady = true;
-    const cloudEntries = (remote.discoveries || []).map(normalize).filter(Boolean);
+    const cloudEntries = (remote.discoveries || []).map(row => normalize({...row, _synced:true})).filter(Boolean);
     const cloudIds = new Set(cloudEntries.map(x => x.id));
     const localOnly = entries.filter(x => !cloudIds.has(x.id));
     for (const item of localOnly) {
       await saveCloud(item);
       if (!cloudReady) return;
+      item._synced = true;
       cloudEntries.push(item);
     }
     entries = cloudEntries.sort((a,b) => Date.parse(b.created) - Date.parse(a.created));
