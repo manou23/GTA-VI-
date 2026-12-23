@@ -1,5 +1,6 @@
 import './styles.css';
 import './guides.css';
+import './vice-city-shell.js';
 
 const records = [
  {id:'release-platforms',category:'game',type:'الإصدار والمنصات',title:'الإصدار الرسمي والمنصات المتاحة',summary:'أعلنت Rockstar أن Grand Theft Auto VI أصبحت متاحة عالمياً في 19 نوفمبر 2026 على PlayStation 5 وXbox Series X|S.',detail:'تاريخ الإتاحة والمنصات هنا من إعلان Rockstar الرسمي. لا نستنتج من ذلك وجود نسخة للحاسب الشخصي؛ لا نضيف منصة غير مذكورة في المصدر.',source:'Rockstar Games — Grand Theft Auto VI Now Available',url:'https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available',date:'19 نوفمبر 2026',tags:'تاريخ الإصدار المنصات بلايستيشن اكس بوكس ps5 xbox series'},

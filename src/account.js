@@ -1,5 +1,6 @@
 import './styles.css';
 import './forum.css';
+import './vice-city-shell.js';
 const $ = (selector) => document.querySelector(selector);
 const message = $('#account-message');
 const showMessage = (text, error = false) => { message.textContent = text; message.classList.toggle('error', error); };
