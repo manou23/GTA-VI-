@@ -1,5 +1,6 @@
 import './styles.css';
 import './forum.css';
+import './vice-city-dashboard.css';
 
 const categories = {
   general: 'ساحة اللاعبين',
