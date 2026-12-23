@@ -1,5 +1,6 @@
 import './styles.css';
 import './forum.css';
+import './vice-city-shell.js';
 const $=s=>document.querySelector(s);
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const actions={topic:[['hide','إخفاء'],['lock','قفل'],['pin','تثبيت'],['restore','استعادة'],['remove','حذف من العرض']],reply:[['hide','إخفاء الرد'],['restore','استعادة'],['remove','إزالة']]};
