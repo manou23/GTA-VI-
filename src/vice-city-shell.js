@@ -1,10 +1,10 @@
 import './vice-city-unified.css';
 
 const links = [
-  ['/','⌂','الرئيسية'],
-  ['/forum-category.html?slug=general','▤','المنتديات'],
-  ['/guides.html','▷','الأدلة'],
-  ['/discoveries.html','⌖','الاكتشافات'],
+  ['/','⌂','الموسوعة'],
+  ['/guides.html','▤','المعلومات الموثقة'],
+  ['/discoveries.html','⌖','دفتر الاكتشافات'],
+  ['/forum-category.html?slug=general','◉','المجتمع'],
   ['/notifications.html','♧','الإشعارات'],
   ['/messages.html','✉','الرسائل'],
   ['/account.html','◎','الحساب'],
