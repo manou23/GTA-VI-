@@ -14,7 +14,7 @@ export function validateDiscovery(input) {
   const evidence = String(input.evidence || '').trim();
   const created = String(input.created || '');
   if (!/^[a-zA-Z0-9-]{8,80}$/.test(id) || title.length < 2 || title.length > 90) return null;
-  if (!categories.has(category) || !statuses.has(status) || notes.length > 1200) return null;
+  if (!categories.has(category) || !statuses.has(status) || notes.length > 1200 || evidence.length > 500) return null;
   if (evidence) {
     try {
       const url = new URL(evidence);
@@ -40,12 +40,14 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   if (!env.COMMUNITY_DB) return json({ error: 'database_unavailable' }, 503);
   if (!requireSameOrigin(request)) return json({ error: 'origin_rejected' }, 403);
-  if (Number(request.headers.get('content-length') || 0) > MAX_BODY) return json({ error: 'payload_too_large' }, 413);
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > MAX_BODY) return json({ error: 'payload_too_large' }, 413);
   try {
     const user = await currentUser(request, env);
     if (!user) return json({ error: 'authentication_required' }, 401);
     if (!(await rateLimit(env, request, 'player-discovery-write', user.id, 40, 3600))) return json({ error: 'rate_limited' }, 429);
-    const input = await request.json();
+    let input;
+    try { input = JSON.parse(raw); } catch { return json({ error: 'invalid_json' }, 400); }
     const item = validateDiscovery(input);
     if (!item) return json({ error: 'invalid_discovery' }, 400);
     await env.COMMUNITY_DB.prepare(`
