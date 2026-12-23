@@ -1,5 +1,6 @@
 import './styles.css';
 import './forum.css';
+import './vice-city-shell.js';
 const $=s=>document.querySelector(s);
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={reply:'رد جديد على موضوعك',like:'إعجاب بمشاركتك',mention:'تمت الإشارة إليك',message:'رسالة خاصة جديدة',moderation:'إشعار من الإشراف'};
