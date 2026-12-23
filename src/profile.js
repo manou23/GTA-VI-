@@ -1,5 +1,6 @@
 import './styles.css';
 import './forum.css';
+import './vice-city-shell.js';
 const $=s=>document.querySelector(s);
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const username=(new URLSearchParams(location.search).get('username')||'').trim();
