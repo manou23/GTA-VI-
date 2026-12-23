@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
   const platform = ['PC', 'PlayStation', 'Xbox', 'Other'].includes(input.platform) ? input.platform : '';
   if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({ error: 'invalid_username', message: 'اسم المستخدم: 3 إلى 24 حرفاً إنجليزياً أو رقماً أو _.' }, 400);
   if (displayName.length < 2 || displayName.length > 40) return json({ error: 'invalid_display_name', message: 'الاسم الظاهر يجب أن يتكون من حرفين على الأقل وبحد أقصى 40 حرفاً.' }, 400);
-  if ([...password].length < 12 || [...password].length > 128) return json({ error: 'weak_password', message: 'كلمة المرور يجب أن تكون بين 12 و128 حرفاً.' }, 400);
+  if ([...password].length < 6 || [...password].length > 128) return json({ error: 'weak_password', message: 'كلمة المرور يجب أن تكون بين 6 و128 حرفاً.' }, 400);
 
   try {
     if (!(await rateLimit(env, request, 'register-ip', 'global', 4, 900))) return json({ error: 'rate_limited' }, 429);
