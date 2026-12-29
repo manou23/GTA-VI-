@@ -1,13 +1,13 @@
 pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
 }
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories { google(); mavenCentral(); maven { url = uri("https://api.xposed.info/") } }
-}
 plugins {
     id "com.android.application" version "9.3.1" apply false
     id "org.jetbrains.kotlin.android" version "2.4.20" apply false
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral(); maven { url = uri("https://api.xposed.info/") } }
 }
 rootProject.name = "drvcam-lsposed"
 include(":app")
