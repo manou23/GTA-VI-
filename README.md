@@ -1,47 +1,20 @@
-# Mesut IPTV
+# DRVCAM Free
+Independent free Android camera-source manager. This commit replaces the IPTV app on main; the previous repository history remains available.
 
-مشغّل IPTV متعدد الشاشات مبني باستخدام Flutter، مع تجربة Android TV أولاً ودعم الهواتف.
+## First milestone
+- Local image/video source library with persistent metadata.
+- RTSP source registration and preview attempt.
+- Installed-app inventory and native diagnostics bridge.
+- Free edition: no payments, subscriptions, or paid feature flags.
 
-## الرؤية
-واجهة التلفاز تحافظ على توزيع المرجع الذي اختاره صاحب المشروع:
-- قائمة القنوات على اليسار.
-- شاشة المعاينة ومعلومات البث على اليمين.
-- تمييز القناة المختارة بالأحمر.
-- بطاقة البرنامج الحالي والقادم (EPG).
-- تشغيل كامل الشاشة والتحكم بالريموت.
+## Native camera replacement status
+System-wide Camera2 frame substitution is device/API-specific and is NOT implemented in this first milestone. The app must not report virtual camera replacement as active until a native LSPosed pipeline is implemented and tested on real target apps.
 
-## المنصات
-- Android TV
-- Android phones
-
-## أنواع قوائم التشغيل
-- Xtream Codes API
-- M3U / M3U8
-
-## المزايا المستهدفة
-- إدارة عدة اشتراكات وقوائم تشغيل.
-- قنوات مباشرة، أفلام ومسلسلات.
-- المفضلة والبحث والتصنيفات.
-- دليل البرامج EPG عند توفره من المزود.
-- ملفات شخصية محلية وقفل PIN.
-- استكمال المشاهدة وإعدادات المشغل.
-- واجهة عربية RTL، مع الفرنسية والإنجليزية.
-
-## التشغيل والتطوير
-يتطلب Flutter SDK حديثاً وAndroid SDK.
-
-```bash
+## Build
+```sh
 flutter pub get
+dart format lib
 flutter analyze
-flutter run
-flutter build apk --release
+flutter build apk --debug
 ```
-
-## البناء التلقائي
-GitHub Actions يبني APK عند الدفع إلى main أو عند تشغيل Workflow يدوياً.
-
-## الخصوصية والاستخدام
-هذا التطبيق مشغّل فقط ولا يوفّر قنوات أو اشتراكات. يجب على المستخدم إضافة قوائم وبيانات دخول يملك حق استخدامها. لا تضع كلمات مرور أو روابط اشتراك حقيقية داخل المستودع أو لقطات الشاشة.
-
-## حالة التحقق
-هذا المستودع في مرحلة إعادة التأسيس. يجب نجاح `flutter analyze` وبناء APK واختبار التشغيل على جهاز Android TV قبل وصف أي إصدار بأنه جاهز للإنتاج.
+Do not commit private RTSP credentials, tokens, or media. This is an independent implementation; no proprietary DRVCAM code/assets are included.

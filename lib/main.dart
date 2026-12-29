@@ -1,237 +1,156 @@
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+import 'models/media_source.dart';
+import 'services/native_bridge.dart';
+import 'services/source_store.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MesutIptvApp());
-}
+void main() => runApp(const DrvCamApp());
+const bg = Color(0xFF0C0B12), panel = Color(0xFF191722), accent = Color(0xFF9B7BFF), muted = Color(0xFFAAA5B8);
 
-class MesutIptvApp extends StatelessWidget {
-  const MesutIptvApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Mesut IPTV',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF11121A),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFE53945),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
-      home: const TvHomeScreen(),
-    );
-  }
-}
-
-class TvHomeScreen extends StatefulWidget {
-  const TvHomeScreen({super.key});
-
-  @override
-  State<TvHomeScreen> createState() => _TvHomeScreenState();
-}
-
-class _TvHomeScreenState extends State<TvHomeScreen> {
-  int selected = 0;
-  final channels = const [
-    ('beIN Sports News-AR', 'Bulletin d’information EN DIRECT'),
-    ('beIN Sport HD 1', 'Nouvelle-Calédonie vs Jamaïque'),
-    ('beIN Sport HD 2', 'Pas d’EPG disponible'),
-    ('beIN Sport HD 3', 'Malte vs Luxembourg'),
-    ('beIN Sport HD 4', 'Toulouse vs Lorient'),
-    ('beIN Sport HD 5', 'FC Machida Zelvia vs Gangwon FC'),
-    ('beIN Sport HD 6', 'Delfina Breas Senesi ARG'),
-    ('beIN Sport HD 7', 'Martin Landaluce vs Jiri Lehecka'),
-    ('beIN Sport HD 8', 'Champions League'),
-    ('beIN Sport HD 9', 'Coupe Al Shaqab'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 700;
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(wide ? 24 : 12),
-          child: Row(
-            children: [
-              Expanded(
-                flex: 43,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text('MESUT IPTV', style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w900,
-                      letterSpacing: 2, color: Color(0xFFE9EAF0),
-                    )),
-                    const SizedBox(height: 18),
-                    Expanded(
-                      child: ListView.separated(
-                        itemCount: channels.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 5),
-                        itemBuilder: (context, index) {
-                          final active = selected == index;
-                          return InkWell(
-                            autofocus: index == 0,
-                            onTap: () => setState(() => selected = index),
-                            borderRadius: BorderRadius.circular(10),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 160),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
-                                color: active
-                                    ? const Color(0xFFE53945)
-                                    : const Color(0xFF252735),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: active
-                                      ? const Color(0xFFFF7A82)
-                                      : Colors.white10,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(channels[index].$1,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(channels[index].$2,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.white.withValues(alpha: .78),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 18),
-              Expanded(
-                flex: 57,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      flex: 6,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF08090E),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Colors.white12),
-                        ),
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.play_circle_outline,
-                                size: 54, color: Color(0xFFE53945)),
-                              const SizedBox(height: 12),
-                              Text(channels[selected].$1,
-                                style: const TextStyle(
-                                  fontSize: 19, fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              const Text('اختر قناة لبدء المعاينة',
-                                style: TextStyle(color: Colors.white54)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Expanded(
-                      flex: 4,
-                      child: Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF292C3A),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('دليل البرامج',
-                              style: TextStyle(fontWeight: FontWeight.w900,
-                                fontSize: 18)),
-                            const SizedBox(height: 16),
-                            _ProgramRow(time: '15:00', state: 'LIVE',
-                              title: channels[selected].$2,
-                              subtitle: 'Sports généraux'),
-                            const Divider(color: Colors.white12, height: 22),
-                            const _ProgramRow(time: '15:30', state: 'NEXT',
-                              title: 'البرنامج القادم',
-                              subtitle: 'EPG — عند توفر بيانات المزود'),
-                            const Spacer(),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: FilledButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.fullscreen),
-                                label: const Text('مشاهدة بملء الشاشة'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProgramRow extends StatelessWidget {
-  const _ProgramRow({required this.time, required this.state,
-    required this.title, required this.subtitle});
-  final String time, state, title, subtitle;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      SizedBox(width: 58, child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(time, style: const TextStyle(fontWeight: FontWeight.w900)),
-          Text(state, style: const TextStyle(
-            color: Color(0xFFE95A63), fontSize: 10,
-            fontWeight: FontWeight.w900)),
-        ],
-      )),
-      const SizedBox(width: 12),
-      Expanded(child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w800)),
-          Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white54, fontSize: 12)),
-        ],
-      )),
-    ],
+class DrvCamApp extends StatelessWidget {
+  const DrvCamApp({super.key});
+  @override Widget build(BuildContext context) => MaterialApp(
+    title: 'DRVCAM Free', debugShowCheckedModeBanner: false,
+    theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: bg, colorScheme: const ColorScheme.dark(primary: accent, surface: panel), useMaterial3: true),
+    home: const HomePage(),
   );
+}
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+  @override State<HomePage> createState() => _HomePageState();
+}
+class _HomePageState extends State<HomePage> {
+  final store = SourceStore();
+  final native = NativeBridge();
+  List<MediaSource> sources = [];
+  List<Map<String, dynamic>> apps = [];
+  Map<String, dynamic> diagnostics = {};
+  String? selected;
+  int tab = 0;
+  bool loading = true;
+
+  @override void initState() { super.initState(); _load(); }
+  Future<void> _load() async {
+    final data = await store.load(), installed = await native.apps(), diag = await native.diagnostics();
+    if (!mounted) return;
+    setState(() { sources = data; apps = installed; diagnostics = diag; selected = sources.isEmpty ? null : sources.first.id; loading = false; });
+  }
+  Future<void> _save() => store.save(sources);
+  void _toast(String s) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
+
+  Future<void> _import() async {
+    final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['jpg','jpeg','png','webp','mp4','mov','mkv']);
+    if (result == null || result.files.single.path == null) return;
+    final f = result.files.single, ext = result.files.single.extension?.toLowerCase() ?? '';
+    final kind = ['jpg','jpeg','png','webp'].contains(ext) ? SourceKind.image : SourceKind.video;
+    final item = MediaSource(id: DateTime.now().microsecondsSinceEpoch.toString(), name: f.name, kind: kind, path: f.path);
+    setState(() { sources = [...sources, item]; selected = item.id; });
+    await _save();
+  }
+  Future<void> _addRtsp() async {
+    final c = TextEditingController();
+    final value = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Add RTSP stream'), content: TextField(controller: c, keyboardType: TextInputType.url, decoration: const InputDecoration(hintText: 'rtsp://host:8554/live')),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Add'))],
+    ));
+    if (value == null) return;
+    if (!value.startsWith('rtsp://')) { _toast('Address must start with rtsp://'); return; }
+    final item = MediaSource(id: DateTime.now().microsecondsSinceEpoch.toString(), name: 'Live stream', kind: SourceKind.rtsp, uri: value);
+    setState(() { sources = [...sources, item]; selected = item.id; });
+    await _save();
+  }
+  Future<void> _preview(MediaSource item) async {
+    if (item.kind == SourceKind.image && item.path != null) {
+      await showDialog<void>(context: context, builder: (_) => Dialog(child: Image.file(File(item.path!), fit: BoxFit.contain)));
+      return;
+    }
+    final local = item.path != null, address = item.path ?? item.uri;
+    if (address == null) return;
+    final player = local ? VideoPlayerController.file(File(address)) : VideoPlayerController.networkUrl(Uri.parse(address));
+    try {
+      await player.initialize();
+      if (!mounted) return;
+      await player.play();
+      await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+        title: Text(item.name), content: AspectRatio(aspectRatio: player.value.aspectRatio, child: VideoPlayer(player)),
+        actions: [TextButton(onPressed: () { player.pause(); Navigator.pop(ctx); }, child: const Text('Close'))],
+      ));
+    } catch (e) { if (mounted) _toast('Preview failed: $e'); }
+    finally { await player.dispose(); }
+  }
+
+  @override Widget build(BuildContext context) {
+    final pages = [_home(), _library(), _apps(), _settings()];
+    return Scaffold(
+      appBar: AppBar(title: const Row(children: [Icon(Icons.camera_alt, color: accent), SizedBox(width: 9), Text('DRVCAM', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)), SizedBox(width: 7), Text('FREE', style: TextStyle(color: accent, fontSize: 11, fontWeight: FontWeight.bold))]), actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))]),
+      body: loading ? const Center(child: CircularProgressIndicator()) : SafeArea(child: pages[tab]),
+      bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v), backgroundColor: panel, destinations: const [
+        NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Home'),
+        NavigationDestination(icon: Icon(Icons.video_library_outlined), label: 'Sources'),
+        NavigationDestination(icon: Icon(Icons.apps), label: 'Apps'),
+        NavigationDestination(icon: Icon(Icons.tune), label: 'Settings'),
+      ]),
+    );
+  }
+  Widget _home() {
+    MediaSource? active;
+    for (final item in sources) { if (item.id == selected) active = item; }
+    return ListView(padding: const EdgeInsets.all(18), children: [
+      Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF352653), Color(0xFF191622)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: accent.withValues(alpha: .35))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('VIRTUAL CAMERA', style: TextStyle(color: muted, letterSpacing: 2, fontSize: 11)),
+          const SizedBox(height: 12), const Text('Your camera.\nYour source.', style: TextStyle(fontSize: 29, fontWeight: FontWeight.w800, height: 1.15)),
+          const SizedBox(height: 12), const Text('Manage media sources and target apps.', style: TextStyle(color: muted)),
+          const SizedBox(height: 18), FilledButton.icon(onPressed: () => setState(() => tab = 1), icon: const Icon(Icons.add), label: const Text('Add source')),
+        ])),
+      const SizedBox(height: 18),
+      Row(children: [Expanded(child: _stat('Sources', sources.length.toString(), Icons.video_collection)), const SizedBox(width: 10), Expanded(child: _stat('Installed apps', apps.length.toString(), Icons.apps))]),
+      const SizedBox(height: 18), _heading('Selected source'),
+      Card(child: ListTile(leading: const Icon(Icons.camera, color: accent), title: Text(active?.name ?? 'No source selected'), subtitle: Text(active == null ? 'Import image, video or RTSP' : active.kind.name), onTap: () => setState(() => tab = 1))),
+      const SizedBox(height: 18), _heading('System integration'),
+      _status('Native camera engine', diagnostics['engineReady'] == true, diagnostics['engineMessage']?.toString() ?? 'Not verified'),
+      _status('Root access', diagnostics['root'] == true, diagnostics['rootMessage']?.toString() ?? 'Not verified'),
+      _status('LSPosed module', diagnostics['moduleActive'] == true, diagnostics['moduleMessage']?.toString() ?? 'Not verified'),
+      const Padding(padding: EdgeInsets.only(top: 12), child: Text('System-wide Camera2 replacement is a separate native milestone and is not reported active until tested.', style: TextStyle(color: muted, fontSize: 12))),
+    ]);
+  }
+  Widget _library() => ListView(padding: const EdgeInsets.all(18), children: [
+    _heading('Camera sources'), const Text('Local media and network sources.', style: TextStyle(color: muted)), const SizedBox(height: 14),
+    Row(children: [Expanded(child: OutlinedButton.icon(onPressed: _import, icon: const Icon(Icons.file_open), label: const Text('Import media'))), const SizedBox(width: 8), Expanded(child: OutlinedButton.icon(onPressed: _addRtsp, icon: const Icon(Icons.wifi_tethering), label: const Text('RTSP stream')))]),
+    const SizedBox(height: 12),
+    if (sources.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: Text('No sources added yet', style: TextStyle(color: muted)))),
+    ...sources.map((s) => Card(child: ListTile(
+      leading: Icon(s.kind == SourceKind.image ? Icons.image : s.kind == SourceKind.rtsp ? Icons.wifi_tethering : Icons.movie, color: accent),
+      title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(s.kind.name),
+      selected: selected == s.id, onTap: () => setState(() => selected = s.id),
+      trailing: PopupMenuButton<String>(onSelected: (v) async {
+        if (v == 'preview') _preview(s);
+        if (v == 'delete') { setState(() { sources = sources.where((x) => x.id != s.id).toList(); if (selected == s.id) selected = sources.isEmpty ? null : sources.first.id; }); await _save(); }
+      }, itemBuilder: (_) => const [PopupMenuItem(value: 'preview', child: Text('Preview')), PopupMenuItem(value: 'delete', child: Text('Delete'))]),
+    ))),
+  ]);
+  Widget _apps() => ListView(padding: const EdgeInsets.all(18), children: [
+    _heading('Camera-using apps'), const Text('Installed launchable apps discovered on this device.', style: TextStyle(color: muted)), const SizedBox(height: 12),
+    if (apps.isEmpty) const Card(child: ListTile(title: Text('App inventory unavailable'), subtitle: Text('Check package visibility on Android.'))),
+    ...apps.map((a) => Card(child: ListTile(leading: const Icon(Icons.android, color: accent), title: Text(a['label']?.toString() ?? 'Android app'), subtitle: Text(a['package']?.toString() ?? '')))),
+    const SizedBox(height: 10), const Text('Per-app hook activation is part of the native integration milestone.', style: TextStyle(color: muted, fontSize: 12)),
+  ]);
+  Widget _settings() => ListView(padding: const EdgeInsets.all(18), children: [
+    _heading('Audio source'),
+    const Card(child: Column(children: [
+      ListTile(leading: Icon(Icons.mic_none), title: Text('Microphone'), subtitle: Text('Default input source')),
+      Divider(height: 1), ListTile(leading: Icon(Icons.music_note), title: Text('Video audio'), subtitle: Text('Audio routing integration pending')),
+      Divider(height: 1), ListTile(leading: Icon(Icons.graphic_eq), title: Text('Mix mode'), subtitle: Text('Microphone + video audio')),
+    ])),
+    const SizedBox(height: 18), _heading('Diagnostics'),
+    _status('Camera engine', diagnostics['engineReady'] == true, diagnostics['engineMessage']?.toString() ?? 'Pending'),
+    _status('Root', diagnostics['root'] == true, diagnostics['rootMessage']?.toString() ?? 'Not verified'),
+    _status('LSPosed', diagnostics['moduleActive'] == true, diagnostics['moduleMessage']?.toString() ?? 'Not verified'),
+    const SizedBox(height: 18), const Card(child: ListTile(leading: Icon(Icons.lock_open, color: accent), title: Text('Free edition'), subtitle: Text('No subscriptions or paid feature gates.'))),
+  ]);
+  Widget _stat(String title, String value, IconData icon) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: accent), const SizedBox(height: 10), Text(value, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold)), Text(title, style: const TextStyle(color: muted))])));
+  Widget _heading(String s) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(s, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)));
+  Widget _status(String title, bool ready, String detail) => Card(child: ListTile(dense: true, leading: Icon(ready ? Icons.check_circle : Icons.info_outline, color: ready ? Colors.greenAccent : Colors.orangeAccent), title: Text(title), subtitle: Text(detail)));
 }

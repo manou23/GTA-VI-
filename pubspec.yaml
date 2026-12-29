@@ -1,18 +1,16 @@
-name: mesut
-description: Mesut IPTV player for Android and Android TV
+name: drvcam_free
+description: Free Android virtual camera source manager.
 publish_to: none
-version: 2.0.0+5
+version: 1.0.0+1
 environment:
   sdk: ">=3.3.0 <4.0.0"
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.0
-  shared_preferences: ^2.2.0
-  media_kit: ^1.1.11
-  media_kit_video: ^1.2.5
-  media_kit_libs_video: ^1.0.5
-  url_launcher: ^6.3.0
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.2.3
+  file_picker: ^8.1.7
+  video_player: ^2.9.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
