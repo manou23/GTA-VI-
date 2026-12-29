@@ -22,11 +22,11 @@ jobs:
           java-version: "17"
       - name: Install Gradle and generate wrapper
         run: |
-          curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
-          unzip -q /tmp/gradle-9.3.1-bin.zip -d /tmp
+          curl -fsSL https://services.gradle.org/distributions/gradle-9.5.0-bin.zip -o /tmp/gradle-9.5.0-bin.zip
+          unzip -q /tmp/gradle-9.5.0-bin.zip -d /tmp
           mkdir -p /tmp/drvcam-wrapper
           printf "rootProject.name = 'drvcam-wrapper'\n" > /tmp/drvcam-wrapper/settings.gradle
-          /tmp/gradle-9.3.1/bin/gradle -p /tmp/drvcam-wrapper wrapper --gradle-version 9.3.1
+          /tmp/gradle-9.5.0/bin/gradle -p /tmp/drvcam-wrapper wrapper --gradle-version 9.5.0
           cp /tmp/drvcam-wrapper/gradlew android/gradlew
           cp /tmp/drvcam-wrapper/gradlew.bat android/gradlew.bat
           cp -R /tmp/drvcam-wrapper/gradle android/gradle
