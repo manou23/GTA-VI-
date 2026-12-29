@@ -1,4 +1,25 @@
-allprojects { repositories { google(); mavenCentral() } }
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
 rootProject.buildDir = "../build"
-subprojects { project.buildDir = "${rootProject.buildDir}/${project.name}" }
-tasks.register("clean", Delete) { delete rootProject.buildDir }
+
+subprojects { project ->
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+
+    // Keep every Flutter Android plugin on the same compile SDK as the app.
+    // Some plugins declare an older compileSdk in their own build.gradle.
+    project.afterEvaluate {
+        def androidExtension = project.extensions.findByName("android")
+        if (androidExtension != null) {
+            androidExtension.compileSdkVersion(36)
+        }
+    }
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
