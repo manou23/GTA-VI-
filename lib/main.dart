@@ -41,8 +41,13 @@ class _HomePageState extends State<HomePage> {
     final data = await store.load(), installed = await native.apps(), diag = await native.diagnostics();
     final prefs = await SharedPreferences.getInstance();
     final targets = prefs.getStringList('drvcam.targetPackages.v1') ?? <String>[];
+    final savedSelection = await store.loadSelectedId();
+    final selectedId = data.any((item) => item.id == savedSelection)
+        ? savedSelection
+        : (data.isEmpty ? null : data.first.id);
     if (!mounted) return;
-    setState(() { sources = data; apps = installed; diagnostics = diag; targetPackages = targets.toSet(); selected = sources.isEmpty ? null : sources.first.id; loading = false; });
+    setState(() { sources = data; apps = installed; diagnostics = diag; targetPackages = targets.toSet(); selected = selectedId; loading = false; });
+    if (selectedId != savedSelection) await store.saveSelectedId(selectedId);
   }
   Future<void> _save() => store.save(sources);
   Future<void> _toggleTarget(String packageName, bool enabled) async {
@@ -79,6 +84,7 @@ class _HomePageState extends State<HomePage> {
     );
     setState(() { sources = [...sources, item]; selected = item.id; });
     await _save();
+    await store.saveSelectedId(item.id);
   }
   Future<void> _addRtsp() async {
     final c = TextEditingController();
@@ -159,7 +165,10 @@ class _HomePageState extends State<HomePage> {
     ...sources.map((s) => Card(child: ListTile(
       leading: Icon(s.kind == SourceKind.image ? Icons.image : s.kind == SourceKind.rtsp ? Icons.wifi_tethering : Icons.movie, color: accent),
       title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(s.kind.name),
-      selected: selected == s.id, onTap: () => setState(() => selected = s.id),
+      selected: selected == s.id, onTap: () async {
+        setState(() => selected = s.id);
+        await store.saveSelectedId(s.id);
+      },
       trailing: PopupMenuButton<String>(onSelected: (v) async {
         if (v == 'preview') {
           _preview(s);
@@ -172,6 +181,11 @@ class _HomePageState extends State<HomePage> {
             }
           });
           await _save();
+          await store.saveSelectedId(selected);
+          if (s.path != null) {
+            final mediaFile = File(s.path!);
+            if (await mediaFile.exists()) await mediaFile.delete();
+          }
         }
       }, itemBuilder: (_) => const [PopupMenuItem(value: 'preview', child: Text('Preview')), PopupMenuItem(value: 'delete', child: Text('Delete'))]),
     ))),
