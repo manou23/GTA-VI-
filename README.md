@@ -1,20 +1,25 @@
 # DRVCAM Free
-Independent free Android camera-source manager. This commit replaces the IPTV app on main; the previous repository history remains available.
 
-## First milestone
-- Local image/video source library with persistent metadata.
-- RTSP source registration and preview attempt.
-- Installed-app inventory and native diagnostics bridge.
-- Free edition: no payments, subscriptions, or paid feature flags.
+Independent free Android camera-source manager.
 
-## Native camera replacement status
-System-wide Camera2 frame substitution is device/API-specific and is NOT implemented in this first milestone. The app must not report virtual camera replacement as active until a native LSPosed pipeline is implemented and tested on real target apps.
+## Implemented in this milestone
+- Flutter dashboard and source library.
+- Import images/videos and copy them into app-private storage so selected media does not depend on a temporary picker cache.
+- Persistent source metadata.
+- RTSP URL registration and preview attempt through the bundled player backend (RTSP playback must be verified on the target device).
+- Installed launchable-app inventory and Android diagnostics bridge.
+- Free-only experience: no subscription, payment, or paid feature gates.
 
-## Build
+## Not yet implemented
+System-wide Camera2 frame substitution, per-app LSPosed activation, microphone/video audio mixing, and reliable device-wide zoom/focus controls are not implemented in this milestone. The UI deliberately reports the native camera engine as unavailable until that pipeline is built and tested on real target apps.
+
+## Build and checks
 ```sh
 flutter pub get
-dart format lib
+dart format lib test
 flutter analyze
+flutter test
 flutter build apk --debug
 ```
-Do not commit private RTSP credentials, tokens, or media. This is an independent implementation; no proprietary DRVCAM code/assets are included.
+
+This is an independent implementation and does not contain proprietary DRVCAM source code or assets. Do not commit private RTSP credentials or personal media.

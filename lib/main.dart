@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
+// The Material library remains the app's UI foundation on Flutter stable.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 import 'models/media_source.dart';
 import 'services/native_bridge.dart';
@@ -42,10 +45,26 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _import() async {
     final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['jpg','jpeg','png','webp','mp4','mov','mkv']);
-    if (result == null || result.files.single.path == null) return;
-    final f = result.files.single, ext = result.files.single.extension?.toLowerCase() ?? '';
-    final kind = ['jpg','jpeg','png','webp'].contains(ext) ? SourceKind.image : SourceKind.video;
-    final item = MediaSource(id: DateTime.now().microsecondsSinceEpoch.toString(), name: f.name, kind: kind, path: f.path);
+    if (result == null || result.files.single.path == null || !mounted) return;
+    final f = result.files.single;
+    final ext = f.extension?.toLowerCase() ?? '';
+    final kind = ['jpg', 'jpeg', 'png', 'webp'].contains(ext)
+        ? SourceKind.image
+        : SourceKind.video;
+    final appDir = await getApplicationDocumentsDirectory();
+    final mediaDir = Directory('${appDir.path}/drvcam_media');
+    await mediaDir.create(recursive: true);
+    final safeName = f.name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+    final storedFile = await File(f.path!).copy(
+      '${mediaDir.path}/${DateTime.now().microsecondsSinceEpoch}_${safeName}',
+    );
+    if (!mounted) return;
+    final item = MediaSource(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      name: f.name,
+      kind: kind,
+      path: storedFile.path,
+    );
     setState(() { sources = [...sources, item]; selected = item.id; });
     await _save();
   }
@@ -73,6 +92,7 @@ class _HomePageState extends State<HomePage> {
       await player.initialize();
       if (!mounted) return;
       await player.play();
+      if (!mounted) return;
       await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
         title: Text(item.name), content: AspectRatio(aspectRatio: player.value.aspectRatio, child: VideoPlayer(player)),
         actions: [TextButton(onPressed: () { player.pause(); Navigator.pop(ctx); }, child: const Text('Close'))],
@@ -126,7 +146,9 @@ class _HomePageState extends State<HomePage> {
       title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(s.kind.name),
       selected: selected == s.id, onTap: () => setState(() => selected = s.id),
       trailing: PopupMenuButton<String>(onSelected: (v) async {
-        if (v == 'preview') _preview(s);
+        if (v == 'preview') {
+          _preview(s);
+        }
         if (v == 'delete') { setState(() { sources = sources.where((x) => x.id != s.id).toList(); if (selected == s.id) selected = sources.isEmpty ? null : sources.first.id; }); await _save(); }
       }, itemBuilder: (_) => const [PopupMenuItem(value: 'preview', child: Text('Preview')), PopupMenuItem(value: 'delete', child: Text('Delete'))]),
     ))),

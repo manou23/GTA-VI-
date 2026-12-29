@@ -20,11 +20,18 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
       - run: flutter pub get
-      - run: dart format lib
+      - name: Generate Gradle wrapper
+        run: gradle -p android wrapper --gradle-version 8.10.2
+      - run: dart format lib test
       - run: flutter analyze
+      - run: flutter test
       - run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
           name: drvcam-free-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
