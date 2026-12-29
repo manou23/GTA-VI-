@@ -5,7 +5,7 @@ plugins {
 }
 android {
     namespace "com.mesut.drvcam"
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId "com.mesut.drvcam"
         minSdk 26
