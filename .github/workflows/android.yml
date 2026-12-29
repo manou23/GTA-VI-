@@ -20,12 +20,18 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.3.1"
+      - name: Install Gradle and generate wrapper
+        run: |
+          curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
+          unzip -q /tmp/gradle-9.3.1-bin.zip -d /tmp
+          mkdir -p /tmp/drvcam-wrapper
+          printf "rootProject.name = 'drvcam-wrapper'\n" > /tmp/drvcam-wrapper/settings.gradle
+          /tmp/gradle-9.3.1/bin/gradle -p /tmp/drvcam-wrapper wrapper --gradle-version 9.3.1
+          cp /tmp/drvcam-wrapper/gradlew android/gradlew
+          cp /tmp/drvcam-wrapper/gradlew.bat android/gradlew.bat
+          cp -R /tmp/drvcam-wrapper/gradle android/gradle
+          chmod +x android/gradlew
       - run: flutter pub get
-      - name: Generate Gradle wrapper
-        run: gradle -p android wrapper --gradle-version 9.3.1
       - run: dart format lib test
       - run: flutter analyze
       - run: flutter test
