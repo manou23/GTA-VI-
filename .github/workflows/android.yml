@@ -22,10 +22,10 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.10.2"
+          gradle-version: "9.3.1"
       - run: flutter pub get
       - name: Generate Gradle wrapper
-        run: gradle -p android wrapper --gradle-version 8.10.2
+        run: gradle -p android wrapper --gradle-version 9.3.1
       - run: dart format lib test
       - run: flutter analyze
       - run: flutter test
