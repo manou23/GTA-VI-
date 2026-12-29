@@ -6,6 +6,21 @@ import '../models/media_source.dart';
 
 class SourceStore {
   static const key = 'drvcam.sources.v1';
+  static const selectedKey = 'drvcam.selectedSource.v1';
+
+  Future<String?> loadSelectedId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(selectedKey);
+  }
+
+  Future<void> saveSelectedId(String? id) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (id == null) {
+      await prefs.remove(selectedKey);
+    } else {
+      await prefs.setString(selectedKey, id);
+    }
+  }
 
   Future<List<MediaSource>> load() async {
     final prefs = await SharedPreferences.getInstance();
