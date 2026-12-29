@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 import 'models/media_source.dart';
 import 'services/native_bridge.dart';
@@ -29,6 +30,7 @@ class _HomePageState extends State<HomePage> {
   final native = NativeBridge();
   List<MediaSource> sources = [];
   List<Map<String, dynamic>> apps = [];
+  Set<String> targetPackages = {};
   Map<String, dynamic> diagnostics = {};
   String? selected;
   int tab = 0;
@@ -37,10 +39,20 @@ class _HomePageState extends State<HomePage> {
   @override void initState() { super.initState(); _load(); }
   Future<void> _load() async {
     final data = await store.load(), installed = await native.apps(), diag = await native.diagnostics();
+    final prefs = await SharedPreferences.getInstance();
+    final targets = prefs.getStringList('drvcam.targetPackages.v1') ?? <String>[];
     if (!mounted) return;
-    setState(() { sources = data; apps = installed; diagnostics = diag; selected = sources.isEmpty ? null : sources.first.id; loading = false; });
+    setState(() { sources = data; apps = installed; diagnostics = diag; targetPackages = targets.toSet(); selected = sources.isEmpty ? null : sources.first.id; loading = false; });
   }
   Future<void> _save() => store.save(sources);
+  Future<void> _toggleTarget(String packageName, bool enabled) async {
+    final next = Set<String>.from(targetPackages);
+    if (enabled) { next.add(packageName); } else { next.remove(packageName); }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('drvcam.targetPackages.v1', next.toList()..sort());
+    if (!mounted) return;
+    setState(() => targetPackages = next);
+  }
   void _toast(String s) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
 
   Future<void> _import() async {
@@ -128,6 +140,8 @@ class _HomePageState extends State<HomePage> {
         ])),
       const SizedBox(height: 18),
       Row(children: [Expanded(child: _stat('Sources', sources.length.toString(), Icons.video_collection)), const SizedBox(width: 10), Expanded(child: _stat('Installed apps', apps.length.toString(), Icons.apps))]),
+      const SizedBox(height: 18), _heading('Target apps'),
+      Card(child: ListTile(leading: const Icon(Icons.apps, color: accent), title: Text('${targetPackages.length} selected'), subtitle: const Text('Apps marked for future camera-hook integration'), onTap: () => setState(() => tab = 2))),
       const SizedBox(height: 18), _heading('Selected source'),
       Card(child: ListTile(leading: const Icon(Icons.camera, color: accent), title: Text(active?.name ?? 'No source selected'), subtitle: Text(active == null ? 'Import image, video or RTSP' : active.kind.name), onTap: () => setState(() => tab = 1))),
       const SizedBox(height: 18), _heading('System integration'),
@@ -165,8 +179,19 @@ class _HomePageState extends State<HomePage> {
   Widget _apps() => ListView(padding: const EdgeInsets.all(18), children: [
     _heading('Camera-using apps'), const Text('Installed launchable apps discovered on this device.', style: TextStyle(color: muted)), const SizedBox(height: 12),
     if (apps.isEmpty) const Card(child: ListTile(title: Text('App inventory unavailable'), subtitle: Text('Check package visibility on Android.'))),
-    ...apps.map((a) => Card(child: ListTile(leading: const Icon(Icons.android, color: accent), title: Text(a['label']?.toString() ?? 'Android app'), subtitle: Text(a['package']?.toString() ?? '')))),
-    const SizedBox(height: 10), const Text('Per-app hook activation is part of the native integration milestone.', style: TextStyle(color: muted, fontSize: 12)),
+    ...apps.map((a) {
+      final packageName = a['package']?.toString() ?? '';
+      final label = a['label']?.toString() ?? 'Android app';
+      final checked = targetPackages.contains(packageName);
+      return Card(child: CheckboxListTile(
+        secondary: const Icon(Icons.android, color: accent),
+        title: Text(label), subtitle: Text(packageName), value: checked,
+        onChanged: packageName.isEmpty ? null : (value) => _toggleTarget(packageName, value ?? false),
+        controlAffinity: ListTileControlAffinity.trailing,
+      ));
+    }),
+    const SizedBox(height: 10),
+    Text('${targetPackages.length} app(s) selected. This list is saved locally; selecting an app does not activate camera replacement until the LSPosed hook module is installed and enabled.', style: const TextStyle(color: muted, fontSize: 12)),
   ]);
   Widget _settings() => ListView(padding: const EdgeInsets.all(18), children: [
     _heading('Audio source'),
