@@ -100,6 +100,10 @@ class _HomePageState extends State<HomePage> {
     await _save();
   }
   Future<void> _preview(MediaSource item) async {
+    if (item.kind == SourceKind.rtsp) {
+      _toast('RTSP address is saved. Live playback needs the native VLC engine, which is not integrated yet.');
+      return;
+    }
     if (item.kind == SourceKind.image && item.path != null) {
       await showDialog<void>(context: context, builder: (_) => Dialog(child: Image.file(File(item.path!), fit: BoxFit.contain)));
       return;
