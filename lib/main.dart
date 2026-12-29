@@ -56,7 +56,7 @@ class _HomePageState extends State<HomePage> {
     await mediaDir.create(recursive: true);
     final safeName = f.name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
     final storedFile = await File(f.path!).copy(
-      '${mediaDir.path}/${DateTime.now().microsecondsSinceEpoch}_${safeName}',
+      '${mediaDir.path}/${DateTime.now().microsecondsSinceEpoch}_$safeName',
     );
     if (!mounted) return;
     final item = MediaSource(
@@ -74,7 +74,8 @@ class _HomePageState extends State<HomePage> {
       title: const Text('Add RTSP stream'), content: TextField(controller: c, keyboardType: TextInputType.url, decoration: const InputDecoration(hintText: 'rtsp://host:8554/live')),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Add'))],
     ));
-    if (value == null) return;
+    c.dispose();
+    if (!mounted || value == null) return;
     if (!value.startsWith('rtsp://')) { _toast('Address must start with rtsp://'); return; }
     final item = MediaSource(id: DateTime.now().microsecondsSinceEpoch.toString(), name: 'Live stream', kind: SourceKind.rtsp, uri: value);
     setState(() { sources = [...sources, item]; selected = item.id; });
@@ -149,7 +150,15 @@ class _HomePageState extends State<HomePage> {
         if (v == 'preview') {
           _preview(s);
         }
-        if (v == 'delete') { setState(() { sources = sources.where((x) => x.id != s.id).toList(); if (selected == s.id) selected = sources.isEmpty ? null : sources.first.id; }); await _save(); }
+        if (v == 'delete') {
+          setState(() {
+            sources = sources.where((x) => x.id != s.id).toList();
+            if (selected == s.id) {
+              selected = sources.isEmpty ? null : sources.first.id;
+            }
+          });
+          await _save();
+        }
       }, itemBuilder: (_) => const [PopupMenuItem(value: 'preview', child: Text('Preview')), PopupMenuItem(value: 'delete', child: Text('Delete'))]),
     ))),
   ]);
