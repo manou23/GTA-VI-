@@ -1,13 +1,18 @@
-# DRVCAM Free — LSPosed module foundation
+# DRVCAM Free — LSPosed module
 
-This is a separate, free, experimental LSPosed module APK. Install it alongside the DRVCAM Free host app and enable it in LSPosed. Select only a test application in the LSPosed scope.
+This is a separate, free, experimental LSPosed module APK. Install it alongside the DRVCAM Free host app and enable it in LSPosed. Begin with a disposable test app in the LSPosed scope.
 
-## Current milestone
+## Current milestone: Camera1 lifecycle instrumentation
 
 - Registers the legacy Xposed module entry point supported by LSPosed.
-- Logs package/process load events so module injection can be verified in LSPosed logs.
-- Does **not** replace camera frames yet. The hook entry point is only the injection/diagnostics foundation.
+- Logs package/process load events.
+- Observes Camera1 calls: open, start/stop preview, preview callback registration, preview texture/display setup, and release.
+- Logs each observed event once per package to keep LSPosed logs readable.
 
-## Next implementation
+## Important limitation
 
-Add a narrow Camera1 test hook, then verify the target app receives replacement preview frames. Add Camera2 paths only after a real device test. Never treat module activation or a successful APK build as proof of camera replacement.
+This milestone is **instrumentation only**. It does not intercept or replace preview frame bytes, does not implement Camera2, and does not provide RTSP playback or audio routing. A successful build is not proof of camera replacement.
+
+## Next milestone
+
+Use LSPosed logs from a real rooted test device to confirm which Camera1 path the selected test app uses. Then implement and verify a controlled preview-frame source before expanding to Camera2.
