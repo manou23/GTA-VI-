@@ -145,20 +145,20 @@ class _HomePageState extends State<HomePage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('VIRTUAL CAMERA', style: TextStyle(color: muted, letterSpacing: 2, fontSize: 11)),
           const SizedBox(height: 12), const Text('Your camera.\nYour source.', style: TextStyle(fontSize: 29, fontWeight: FontWeight.w800, height: 1.15)),
-          const SizedBox(height: 12), const Text('Manage media sources and target apps.', style: TextStyle(color: muted)),
+          const SizedBox(height: 12), const Text('Manage local media sources on your Android phone.', style: TextStyle(color: muted)),
           const SizedBox(height: 18), FilledButton.icon(onPressed: () => setState(() => tab = 1), icon: const Icon(Icons.add), label: const Text('Add source')),
         ])),
       const SizedBox(height: 18),
       Row(children: [Expanded(child: _stat('Sources', sources.length.toString(), Icons.video_collection)), const SizedBox(width: 10), Expanded(child: _stat('Installed apps', apps.length.toString(), Icons.apps))]),
-      const SizedBox(height: 18), _heading('Target apps'),
-      Card(child: ListTile(leading: const Icon(Icons.apps, color: accent), title: Text('${targetPackages.length} selected'), subtitle: const Text('Apps marked for future camera-hook integration'), onTap: () => setState(() => tab = 2))),
+      const SizedBox(height: 18), _heading('Android 14 · No Root'),
+      Card(child: ListTile(leading: const Icon(Icons.apps, color: accent), title: Text('${targetPackages.length} selected'), subtitle: const Text('No Root, Magisk or LSPosed required for the media library'), onTap: () => setState(() => tab = 2))),
       const SizedBox(height: 18), _heading('Selected source'),
       Card(child: ListTile(leading: const Icon(Icons.camera, color: accent), title: Text(active?.name ?? 'No source selected'), subtitle: Text(active == null ? 'Import image, video or RTSP' : active.kind.name), onTap: () => setState(() => tab = 1))),
       const SizedBox(height: 18), _heading('System integration'),
       _status('Native camera engine', diagnostics['engineReady'] == true, diagnostics['engineMessage']?.toString() ?? 'Not verified'),
-      _status('Root access', diagnostics['root'] == true, diagnostics['rootMessage']?.toString() ?? 'Not verified'),
-      _status('LSPosed module', diagnostics['moduleActive'] == true, diagnostics['moduleMessage']?.toString() ?? 'Not verified'),
-      const Padding(padding: EdgeInsets.only(top: 12), child: Text('System-wide Camera2 replacement is a separate native milestone and is not reported active until tested.', style: TextStyle(color: muted, fontSize: 12))),
+      _status('Device mode', true, diagnostics['rootMessage']?.toString() ?? 'Unmodified Android device'),
+      _status('System camera replacement', false, 'Not available to ordinary apps on stock Android 14.'),
+      const Padding(padding: EdgeInsets.only(top: 12), child: Text('Images and videos can be previewed inside DRVCAM. Replacing the camera in other apps requires an OEM-supported feature.', style: TextStyle(color: muted, fontSize: 12))),
     ]);
   }
   Widget _library() => ListView(padding: const EdgeInsets.all(18), children: [
@@ -209,7 +209,7 @@ class _HomePageState extends State<HomePage> {
       ));
     }),
     const SizedBox(height: 10),
-    Text('${targetPackages.length} app(s) selected. This list is saved locally; selecting an app does not activate camera replacement until the LSPosed hook module is installed and enabled.', style: const TextStyle(color: muted, fontSize: 12)),
+    Text('${targetPackages.length} app(s) selected. This list is saved locally; Selecting an app does not enable camera replacement. This no-root build does not use LSPosed.', style: const TextStyle(color: muted, fontSize: 12)),
   ]);
   Widget _settings() => ListView(padding: const EdgeInsets.all(18), children: [
     _heading('Audio source'),
@@ -220,8 +220,8 @@ class _HomePageState extends State<HomePage> {
     ])),
     const SizedBox(height: 18), _heading('Diagnostics'),
     _status('Camera engine', diagnostics['engineReady'] == true, diagnostics['engineMessage']?.toString() ?? 'Pending'),
-    _status('Root', diagnostics['root'] == true, diagnostics['rootMessage']?.toString() ?? 'Not verified'),
-    _status('LSPosed', diagnostics['moduleActive'] == true, diagnostics['moduleMessage']?.toString() ?? 'Not verified'),
+    _status('Root requirement', false, 'Not required for local media management.'),
+    _status('Cross-app camera feed', false, 'Unavailable through the public Android SDK on stock Android.'),
     const SizedBox(height: 18), const Card(child: ListTile(leading: Icon(Icons.lock_open, color: accent), title: Text('Free edition'), subtitle: Text('No subscriptions or paid feature gates.'))),
   ]);
   Widget _stat(String title, String value, IconData icon) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: accent), const SizedBox(height: 10), Text(value, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold)), Text(title, style: const TextStyle(color: muted))])));
