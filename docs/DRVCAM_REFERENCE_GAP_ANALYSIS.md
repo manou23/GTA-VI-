@@ -1,46 +1,42 @@
-# DRVCAM reference analysis and free implementation plan
+# DRVCAM reference analysis and Android 14 no-root plan
 
 Reference inspected: `DRVCAM-modern-phone.apk`
 SHA-256: `ed682ef07db32217fbecd0c30467f764b3197d6842b2c3cf02c0d942a1ea4fec`
 
 This is a clean-room implementation plan. Do not copy the reference APK's proprietary binaries, assets, source, signing identity, backend credentials, or account/entitlement logic.
 
-## Confirmed reference capabilities from APK inspection
+## Static inspection findings
+- Flutter application with native Android components.
+- Native library `lib/arm64-v8a/libframeengine.so`; JNI exports indicate renderer, camera/OES texture, photo upload, frozen-frame control, output-surface and frame-geometry functionality.
+- LSPosed/Xposed APIs and Camera1/Camera2-related paths are present.
+- Media3 RTSP classes and audio mode strings (`mic`, `video`, `mixed`) are present.
+- Target-app configuration, hook status, module registration, root checks and remote account/authorization strings are present.
 
-- Flutter application with a native Android component.
-- Native library `lib/arm64-v8a/libframeengine.so`; exported JNI entry points include renderer creation, camera/OES texture access, photo upload, frozen-frame control, output-surface registration and frame geometry.
-- LSPosed/Xposed API integration is present in the DEX.
-- Camera replacement paths include Camera1 and Camera2-related code and diagnostics.
-- Media pipeline includes RTSP and playlist-related code; Media3 RTSP classes are present.
-- Audio modes include `mic`, `video`, and `mixed`.
-- Target-app configuration, hook status, module registration, root checks and foreground-service components are present.
-- The APK also contains account/authorization/entitlement validation strings and a remote API endpoint. DRVCAM Free must not depend on that paid/remote entitlement system.
+These are static-inspection findings, not proof that every feature works on every device.
 
-These are static-inspection findings, not proof that every feature works on every device. Runtime testing on a rooted test device is still required.
+## User device constraint
+The target phone is unmodified, non-rooted Android 14. Therefore the LSPosed module is not a viable primary implementation path. Shizuku alone would not provide a general cross-process camera hook.
+
+The public Android SDK does not expose a supported API for an ordinary third-party app to replace the system camera feed in unrelated apps. A working no-root implementation would require an explicit OEM/ROM virtual-camera feature, a supported integration provided by the target app, or a different workflow such as in-app media playback/sharing.
 
 ## Current repository baseline
-
 - Flutter UI and local import/storage for image/video sources.
-- Source selection persistence.
-- Installed launchable-app inventory and target package selection.
-- Android diagnostics currently report the camera hook as unavailable.
-- No LSPosed module or camera frame substitution implementation.
-- RTSP registration exists, but the current app explicitly reports playback/integration as incomplete.
+- Source selection persistence and in-app image/video preview.
+- Installed launchable-app inventory and informational target-app selection.
+- Diagnostics explicitly report system-wide camera substitution as unavailable.
+- RTSP URL registration exists; playback still requires integration and device testing.
 - No video-audio/microphone mixing implementation.
 
-## Required free implementation milestones
+## No-root milestones
+1. Keep the main APK independent of Root, Magisk, Xposed and LSPosed.
+2. Make local image/video import, persistence, preview and lifecycle robust.
+3. Investigate OEM/ROM-specific virtual-camera APIs only when documented for the user's exact device.
+4. Integrate RTSP playback using a maintained, license-compatible decoder and verify on Android 14.
+5. Add audio modes only after a stable playback pipeline exists.
+6. Test on the physical target device and maintain a compatibility matrix.
 
-1. **Native foundation:** establish a separate Android native module and stable Flutter/native IPC; implement permission/root/framework diagnostics without claiming hook readiness.
-2. **Source engine:** native frame decoder and renderer for still images and video, lifecycle-safe texture/output handling, rotation/aspect/crop and frame pacing.
-3. **Hook proof of concept:** implement an LSPosed module using the supported Xposed API; begin with one explicitly selected test application and a narrow Camera1/Camera2 path. Never report activation until a real capture from the target app contains replacement frames.
-4. **Compatibility expansion:** add Camera1 callback buffers and supported Camera2 session/output paths incrementally, with per-app diagnostics and fail-safe restoration.
-5. **Network media:** integrate a verified RTSP-capable playback/decoder path and test reconnect, latency, orientation and stream failures.
-6. **Audio:** implement selectable microphone/video/mixed modes only after the video path is stable, with explicit Android audio permissions and routing tests.
-7. **Verification:** build debug APKs, run Flutter checks, and maintain a device/API/app compatibility matrix. A successful build is not equivalent to successful camera replacement.
-
-## Free-only constraints
-
-- No subscription, paid unlock, license server, or proprietary account entitlement dependency.
-- Prefer open-source components with compatible licenses; record each dependency and its license before integration.
-- Do not promise universal compatibility. Root, LSPosed version, Android release, OEM camera implementation and target-app camera API can affect support.
-- Keep the implementation independent; visual similarity is secondary to correct, tested functionality.
+## Verification rules
+- Do not label app selection as an active camera hook.
+- Do not report camera substitution as ready based on compilation.
+- Require a real target-app capture containing replacement frames before claiming success.
+- Keep the implementation free: no paid SDK, subscription, license server, or proprietary entitlement dependency.
