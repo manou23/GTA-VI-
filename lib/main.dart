@@ -150,14 +150,14 @@ class _HomePageState extends State<HomePage> {
         ])),
       const SizedBox(height: 18),
       Row(children: [Expanded(child: _stat('Sources', sources.length.toString(), Icons.video_collection)), const SizedBox(width: 10), Expanded(child: _stat('Installed apps', apps.length.toString(), Icons.apps))]),
-      const SizedBox(height: 18), _heading('Android 14 · No Root'),
+      const SizedBox(height: 18), _heading('Android ${diagnostics['androidVersion'] ?? '15'} · No Root'),
       Card(child: ListTile(leading: const Icon(Icons.apps, color: accent), title: Text('${targetPackages.length} selected'), subtitle: const Text('No Root, Magisk or LSPosed required for the media library'), onTap: () => setState(() => tab = 2))),
       const SizedBox(height: 18), _heading('Selected source'),
       Card(child: ListTile(leading: const Icon(Icons.camera, color: accent), title: Text(active?.name ?? 'No source selected'), subtitle: Text(active == null ? 'Import image, video or RTSP' : active.kind.name), onTap: () => setState(() => tab = 1))),
       const SizedBox(height: 18), _heading('System integration'),
       _status('Native camera engine', diagnostics['engineReady'] == true, diagnostics['engineMessage']?.toString() ?? 'Not verified'),
       _status('Device mode', true, diagnostics['rootMessage']?.toString() ?? 'Unmodified Android device'),
-      _status('System camera replacement', false, 'Not available to ordinary apps on stock Android 14.'),
+      _status('System camera replacement', false, 'Not available to ordinary apps on stock Android.'),
       const Padding(padding: EdgeInsets.only(top: 12), child: Text('Images and videos can be previewed inside DRVCAM. Replacing the camera in other apps requires an OEM-supported feature.', style: TextStyle(color: muted, fontSize: 12))),
     ]);
   }
