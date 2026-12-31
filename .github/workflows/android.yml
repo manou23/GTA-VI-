@@ -25,7 +25,7 @@ jobs:
           curl -fsSL https://services.gradle.org/distributions/gradle-9.5.0-bin.zip -o /tmp/gradle-9.5.0-bin.zip
           unzip -q /tmp/gradle-9.5.0-bin.zip -d /tmp
           mkdir -p /tmp/drvcam-wrapper
-          printf "rootProject.name = 'drvcam-wrapper'\n" > /tmp/drvcam-wrapper/settings.gradle
+          printf "rootProject.name = 'drvcam-wrapper'\\n" > /tmp/drvcam-wrapper/settings.gradle
           /tmp/gradle-9.5.0/bin/gradle -p /tmp/drvcam-wrapper wrapper --gradle-version 9.5.0
           cp /tmp/drvcam-wrapper/gradlew android/gradlew
           cp /tmp/drvcam-wrapper/gradlew.bat android/gradlew.bat
@@ -36,15 +36,8 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug
-      - name: Build experimental LSPosed module
-        run: android/gradlew -p module :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: drvcam-free-debug-apk
+          name: drvcam-free-android14-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: drvcam-free-lsposed-module-debug
-          path: module/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
