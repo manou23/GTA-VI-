@@ -21,7 +21,7 @@ class MainActivity : FlutterActivity() {
                                 "root" to false,
                                 "rootMessage" to "This build is designed for an unmodified, non-rooted phone.",
                                 "moduleActive" to false,
-                                "moduleMessage" to "LSPosed is intentionally not required or used in the Android 14 no-root build.",
+                                "moduleMessage" to "LSPosed is intentionally not required or used in this Android no-root build.",
                                 "androidVersion" to Build.VERSION.RELEASE,
                                 "sdkInt" to Build.VERSION.SDK_INT,
                                 "device" to Build.MODEL
